@@ -39,6 +39,14 @@ export interface CampusNode {
   walkMinutesFromQuad: number;
 }
 
+export interface DetectedUserLocation {
+  lat: number;
+  lng: number;
+  accuracyMeters: number;
+  nearestPlaceName: string | null;
+  nearestAddress: string | null;
+}
+
 export interface MenuBoardImage {
   title: string;
   imageUrl: string;

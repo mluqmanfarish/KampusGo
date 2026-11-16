@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { Suspense, lazy, useMemo, useState } from 'react';
 import { Navigation, MapPin, Package, Coffee, Home, GraduationCap } from 'lucide-react';
 import {
   CAMPUS_NODES,
@@ -9,7 +9,10 @@ import {
 } from '../data/campus';
 import { useGoogleMapsAvailable } from '../lib/mapsContext';
 import type { CampusNode } from '../types';
-import { RealCampusGoogleMap } from './RealCampusGoogleMap';
+
+const GoogleMapsHost = lazy(() =>
+  import('./GoogleMapsHost').then((m) => ({ default: m.GoogleMapsHost }))
+);
 
 interface CampusMapProps {
   originNodeId?: string;
@@ -23,7 +26,7 @@ interface CampusMapProps {
   defaultViewMode?: 'diagram' | 'google';
 }
 
-export const CampusMap: React.FC<CampusMapProps> = ({
+export const CampusMap: React.FC<CampusMapProps> = React.memo(({
   originNodeId,
   destinationNodeId,
   progressPct = 0,
@@ -36,11 +39,14 @@ export const CampusMap: React.FC<CampusMapProps> = ({
 }) => {
   const googleMapsAvailable = useGoogleMapsAvailable();
   const [viewMode, setViewMode] = useState<'diagram' | 'google'>(defaultViewMode);
-  const edges = getEdgeList();
-  const routeNodes =
-    originNodeId && destinationNodeId
-      ? findCampusPath(originNodeId, destinationNodeId)
-      : [];
+  const edges = useMemo(() => getEdgeList(), []);
+  const routeNodes = useMemo(
+    () =>
+      originNodeId && destinationNodeId
+        ? findCampusPath(originNodeId, destinationNodeId)
+        : [],
+    [originNodeId, destinationNodeId]
+  );
   const routePoints = routeNodes.map((n) => `${n.x},${n.y}`).join(' ');
   const distanceMeters = routeNodes.length > 1 ? computeRouteDistanceMeters(routeNodes) : 0;
   const walkMins = Math.max(2, Math.round(distanceMeters / 85));
@@ -132,7 +138,15 @@ export const CampusMap: React.FC<CampusMapProps> = ({
 
       {activeMode === 'google' ? (
         <div className="p-3 bg-white dark:bg-[#111318]">
-          <RealCampusGoogleMap heightClass={heightClass} />
+          <Suspense
+            fallback={
+              <div className={`${heightClass} flex items-center justify-center rounded-2xl bg-zinc-100 dark:bg-[#0F1116] text-xs text-zinc-500`}>
+                Loading Google Maps...
+              </div>
+            }
+          >
+            <GoogleMapsHost heightClass={heightClass} />
+          </Suspense>
         </div>
       ) : (
       <div className={`relative w-full ${heightClass} select-none`}>
@@ -598,4 +612,4 @@ export const CampusMap: React.FC<CampusMapProps> = ({
       )}
     </div>
   );
-};
+});

@@ -1,7 +1,11 @@
 import { createContext, useContext } from 'react';
 
-export const MapsAvailabilityContext = createContext<boolean>(false);
+export const MapsApiKeyContext = createContext<string>('');
+
+export function useGoogleMapsApiKey(): string {
+  return useContext(MapsApiKeyContext);
+}
 
 export function useGoogleMapsAvailable(): boolean {
-  return useContext(MapsAvailabilityContext);
+  return Boolean(useContext(MapsApiKeyContext));
 }

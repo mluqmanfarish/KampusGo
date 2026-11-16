@@ -16,7 +16,7 @@
       "menuBoards": [
         {
           "title": "RBSB Cafe — Menu Masakan Panas",
-          "imageUrl": "/assets/aistudio/image_409ecf0e.png"
+          "imageUrl": "/assets/posters/image_409ecf0e.webp"
         }
       ]
     },
@@ -36,15 +36,15 @@
       "menuBoards": [
         {
           "title": "Chicken Tender Albiruni · Corndog · Chicken Grill",
-          "imageUrl": "/assets/aistudio/image_78447f07.png"
+          "imageUrl": "/assets/posters/image_78447f07.webp"
         },
         {
           "title": "Ayam Gunting Biruni · Ayam Lidi · Sosej Jumbo",
-          "imageUrl": "/assets/aistudio/image_1701327d.png"
+          "imageUrl": "/assets/posters/image_1701327d.webp"
         },
         {
           "title": "Megaplan Cafe — Menu Masakan Panas",
-          "imageUrl": "/assets/aistudio/image_8a3604ce.png"
+          "imageUrl": "/assets/posters/image_8a3604ce.webp"
         }
       ]
     },
@@ -1842,7 +1842,7 @@
       "cafeId": "cafe-rbsb",
       "cafeName": "RBSB",
       "cafeNodeId": "cafe-rbsb",
-      "customerName": "Maya Lin",
+      "customerName": "Sufi",
       "dropoffNodeId": "mahallah-fatimah",
       "dropoffLabel": "Mahallah Fatimah · Block B 204",
       "fulfillment": "student_courier",
@@ -1869,7 +1869,7 @@
       "paymentMethod": "Campus Wallet",
       "status": "en_route",
       "courierId": "cour-jordan",
-      "courierName": "Jordan Vance",
+      "courierName": "Luqman",
       "courierRatingScore": 4.92,
       "progressPct": 96,
       "createdAt": "2026-11-16T08:16:16.014Z",
@@ -1881,7 +1881,7 @@
       "cafeId": "cafe-rbsb",
       "cafeName": "RBSB",
       "cafeNodeId": "cafe-rbsb",
-      "customerName": "Amirul Hakim",
+      "customerName": "Haiyul",
       "dropoffNodeId": "mahallah-zahrawi",
       "dropoffLabel": "Mahallah Zahrawi · Block A 112",
       "fulfillment": "student_courier",
@@ -1912,7 +1912,7 @@
       "cafeId": "cafe-biruni",
       "cafeName": "CAFE BIRUNI",
       "cafeNodeId": "cafe-biruni",
-      "customerName": "Nurul Izzah",
+      "customerName": "Izz",
       "dropoffNodeId": "mahallah-umamah",
       "dropoffLabel": "Mahallah Umamah · Wing 3B",
       "fulfillment": "student_courier",
@@ -1950,7 +1950,7 @@
       "cafeId": "cafe-rbsb",
       "cafeName": "RBSB",
       "cafeNodeId": "cafe-rbsb",
-      "customerName": "Danial Harith",
+      "customerName": "Luqman",
       "dropoffNodeId": "mahallah-biruni",
       "dropoffLabel": "Mahallah Biruni · Ground Lobby",
       "fulfillment": "student_courier",
@@ -1988,7 +1988,7 @@
       "cafeId": "cafe-azdah",
       "cafeName": "CAFE AZDAH",
       "cafeNodeId": "cafe-azdah",
-      "customerName": "Sofia Chen",
+      "customerName": "Sufi",
       "dropoffNodeId": "mahallah-aishah",
       "dropoffLabel": "Mahallah Aishah · Block C 108",
       "fulfillment": "student_courier",
@@ -2008,7 +2008,7 @@
       "paymentMethod": "Campus Wallet",
       "status": "delivered",
       "courierId": "cour-jordan",
-      "courierName": "Jordan Vance",
+      "courierName": "Luqman",
       "courierRatingScore": 4.92,
       "progressPct": 100,
       "createdAt": "2026-11-16T07:25:16.014Z",
@@ -2026,7 +2026,7 @@
       "pickupNodeId": "parcel-hub",
       "dropoffNodeId": "mahallah-zahrawi",
       "dropoffLabel": "Mahallah Zahrawi · Lobby",
-      "requesterName": "Hannah Kim",
+      "requesterName": "Sufi",
       "bounty": 4,
       "safeVerified": true,
       "status": "pending_pickup",
@@ -2046,7 +2046,7 @@
       "pickupNodeId": "parcel-hub",
       "dropoffNodeId": "mahallah-azdah",
       "dropoffLabel": "Mahallah Azdah · Front Desk",
-      "requesterName": "Aina Syafiqah",
+      "requesterName": "Haiyul",
       "bounty": 4.75,
       "safeVerified": true,
       "status": "pending_pickup",
@@ -2066,12 +2066,12 @@
       "pickupNodeId": "parcel-hub",
       "dropoffNodeId": "mahallah-biruni",
       "dropoffLabel": "Mahallah Biruni · Mailroom",
-      "requesterName": "Faiz Zulkifli",
+      "requesterName": "Izz",
       "bounty": 3.5,
       "safeVerified": true,
       "status": "en_route",
       "courierId": "cour-jordan",
-      "courierName": "Jordan Vance",
+      "courierName": "Luqman",
       "progressPct": 96,
       "createdAt": "2026-11-16T08:05:16.014Z",
       "updatedAt": "2026-11-16T08:30:48.024Z"
@@ -2079,7 +2079,7 @@
   ],
   "courierProfile": {
     "id": "cour-jordan",
-    "name": "Jordan Vance",
+    "name": "Luqman",
     "studentId": "2026-CFS-4418",
     "major": "CFS IIUM · Engineering Track",
     "rating": 4.92,
@@ -2089,7 +2089,7 @@
     "recentReviews": [
       {
         "id": "rev-1",
-        "author": "Maya L.",
+        "author": "Sufi",
         "stars": 5,
         "comment": "Ramen arrived piping hot at Mahallah Fatimah before my 2pm class.",
         "tags": [
@@ -2100,7 +2100,7 @@
       },
       {
         "id": "rev-2",
-        "author": "Faiz Z.",
+        "author": "Izz",
         "stars": 5,
         "comment": "Picked up my heavy textbook box from Darul Al-Hikmah Hub in 8 mins!",
         "tags": [
@@ -2117,7 +2117,7 @@
       "id": "TX-301",
       "ownerType": "cafe",
       "cafeId": "cafe-rbsb",
-      "title": "Order #QD-8412 · Maya Lin",
+      "title": "Order #QD-8412 · Sufi",
       "category": "order_income",
       "amount": 26.3,
       "status": "pending",
@@ -2127,7 +2127,7 @@
       "id": "TX-302",
       "ownerType": "cafe",
       "cafeId": "cafe-rbsb",
-      "title": "Order #QD-8394 · Ethan Brooks",
+      "title": "Order #QD-8394 · Haiyul",
       "category": "order_income",
       "amount": 34.8,
       "status": "settled",
@@ -2137,7 +2137,7 @@
       "id": "TX-303",
       "ownerType": "cafe",
       "cafeId": "cafe-rbsb",
-      "title": "Order #QD-8388 · Priya Nair",
+      "title": "Order #QD-8388 · Izz",
       "category": "order_income",
       "amount": 19.4,
       "status": "settled",
@@ -2174,7 +2174,7 @@
     {
       "id": "notif-1",
       "title": "Courier En Route · #QD-8412",
-      "message": "Jordan Vance picked up your RBSB order and is 3 mins from Mahallah Fatimah.",
+      "message": "Luqman picked up your RBSB order and is 3 mins from Mahallah Fatimah.",
       "kind": "courier",
       "timestamp": "2026-11-16T08:28:16.014Z",
       "read": false
@@ -2190,7 +2190,7 @@
     {
       "id": "notif-3",
       "title": "Cafe Order Received · #QD-8419",
-      "message": "Danial Harith ordered N.G. Pattaya & Burger Special + Cheese from RBSB to Mahallah Biruni.",
+      "message": "Luqman ordered N.G. Pattaya & Burger Special + Cheese from RBSB to Mahallah Biruni.",
       "kind": "order",
       "timestamp": "2026-11-16T08:28:16.014Z",
       "read": false

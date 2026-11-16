@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { Suspense, lazy, memo, useEffect, useMemo, useState } from 'react';
 import {
   Search,
   Star,
@@ -24,9 +24,9 @@ import { IMAGE_MAP } from '../lib/images';
 import { t } from '../lib/i18n';
 import { useGoogleMapsAvailable } from '../lib/mapsContext';
 import { CampusMap } from './CampusMap';
-import { RealCampusGoogleMap, type DetectedUserLocation } from './RealCampusGoogleMap';
 import type {
   Cafe,
+  DetectedUserLocation,
   FoodOrder,
   FulfillmentType,
   ImageKey,
@@ -36,6 +36,123 @@ import type {
   OrderItem,
   Voucher,
 } from '../types';
+
+const GoogleMapsHost = lazy(() =>
+  import('./GoogleMapsHost').then((m) => ({ default: m.GoogleMapsHost }))
+);
+
+interface OrderSubmitPayload {
+  cafeId: string;
+  customerName: string;
+  dropoffNodeId: string;
+  dropoffLabel: string;
+  fulfillment: FulfillmentType;
+  items: OrderItem[];
+  tip: number;
+  paymentMethod: FoodOrder['paymentMethod'];
+  notes: string;
+  voucherCode: string | null;
+}
+
+interface MenuDishCardProps {
+  item: MenuItem;
+  cafeName?: string;
+  qty: number;
+  differentCafeInCart: boolean;
+  onUpdateCart: (menuItemId: string, delta: number) => void;
+}
+
+const MenuDishCard: React.FC<MenuDishCardProps> = memo(
+  ({ item, cafeName, qty, differentCafeInCart, onUpdateCart }) => {
+    const outOfStock = !item.available || item.stock <= 0;
+
+    return (
+      <article className="card-perf rounded-[24px] border border-black/6 dark:border-white/10 bg-white dark:bg-[#1C1C1E] overflow-hidden flex flex-col justify-between transition-transform duration-150 hover:-translate-y-0.5">
+        <div>
+          <div className="relative aspect-[4/3] w-full bg-zinc-900 overflow-hidden">
+            <img
+              src={IMAGE_MAP[item.imageKey]}
+              alt={item.name}
+              width={400}
+              height={300}
+              loading="lazy"
+              decoding="async"
+              referrerPolicy="no-referrer"
+              className={`w-full h-full object-cover ${
+                outOfStock ? 'opacity-40 grayscale' : ''
+              }`}
+            />
+            {outOfStock && (
+              <div className="absolute inset-0 flex items-center justify-center bg-black/45">
+                <span className="px-4 py-1.5 rounded-full bg-black/80 text-white text-xs font-semibold">
+                  Sold Out
+                </span>
+              </div>
+            )}
+          </div>
+
+          <div className="p-4 sm:p-5">
+            <p className="text-xs text-zinc-500 dark:text-zinc-400 truncate">
+              {cafeName} · {item.category} · {item.prepMins}m
+            </p>
+            <h3 className="text-base font-semibold text-zinc-900 dark:text-white mt-1">
+              {item.name}
+            </h3>
+            <p className="text-xs text-zinc-600 dark:text-zinc-400 mt-1 line-clamp-2 leading-relaxed">
+              {item.description}
+            </p>
+          </div>
+        </div>
+
+        <div className="px-4 sm:px-5 pb-4 sm:pb-5 pt-1 flex items-center justify-between gap-3">
+          <div>
+            <span className="text-lg font-bold text-zinc-900 dark:text-white font-mono-tabular">
+              RM {item.price.toFixed(2)}
+            </span>
+            <span className="block text-[11px] text-zinc-500 font-mono-tabular">
+              {item.stock} in stock · {item.calories} kcal
+            </span>
+          </div>
+
+          {qty > 0 ? (
+            <div className="inline-flex items-center gap-1 rounded-full bg-zinc-100 dark:bg-[#2C2C2E] p-1">
+              <button
+                type="button"
+                onClick={() => onUpdateCart(item.id, -1)}
+                aria-label={`Remove one ${item.name}`}
+                className="w-9 h-9 rounded-full flex items-center justify-center text-zinc-700 dark:text-zinc-200 hover:bg-white dark:hover:bg-white/10"
+              >
+                <Minus className="w-4 h-4" />
+              </button>
+              <span className="w-6 text-center text-sm font-semibold font-mono-tabular">
+                {qty}
+              </span>
+              <button
+                type="button"
+                disabled={qty >= item.stock}
+                onClick={() => onUpdateCart(item.id, 1)}
+                aria-label={`Add one ${item.name}`}
+                className="w-9 h-9 rounded-full flex items-center justify-center bg-orange-500 text-white hover:bg-orange-600 disabled:opacity-40"
+              >
+                <Plus className="w-4 h-4" />
+              </button>
+            </div>
+          ) : (
+            <button
+              type="button"
+              disabled={outOfStock || differentCafeInCart}
+              onClick={() => onUpdateCart(item.id, 1)}
+              aria-label={`Add ${item.name}`}
+              className="w-11 h-11 rounded-full bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 flex items-center justify-center hover:bg-orange-500 hover:text-white dark:hover:bg-orange-500 dark:hover:text-white disabled:opacity-35 transition-colors active:scale-95"
+            >
+              <Plus className="w-5 h-5" />
+            </button>
+          )}
+        </div>
+      </article>
+    );
+  }
+);
 
 interface UserEatViewProps {
   lang: Language;
@@ -53,10 +170,13 @@ interface UserEatViewProps {
   cart: Record<string, number>;
   onUpdateCart: (menuItemId: string, delta: number) => void;
   onClearCart: () => void;
+  onSubmitOrder: (payload: OrderSubmitPayload) => Promise<FoodOrder>;
   onOrderPlaced: (order: FoodOrder) => void;
   onTopUpWallet: (amount: number) => Promise<void>;
   onClaimVoucher: (voucherId: string) => Promise<void>;
 }
+
+const DISH_PAGE_SIZE = 18;
 
 const CATEGORIES: { id: 'All' | MenuCategory; thumb: ImageKey }[] = [
   { id: 'All', thumb: 'ramen' },
@@ -89,6 +209,7 @@ export const UserEatView: React.FC<UserEatViewProps> = ({
   cart,
   onUpdateCart,
   onClearCart,
+  onSubmitOrder,
   onOrderPlaced,
   onTopUpWallet,
   onClaimVoucher,
@@ -96,6 +217,7 @@ export const UserEatView: React.FC<UserEatViewProps> = ({
   const [cafeSearchQuery, setCafeSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
   const [searchQuery, setSearchQuery] = useState('');
+  const [visibleCount, setVisibleCount] = useState(DISH_PAGE_SIZE);
   const [activePoster, setActivePoster] = useState<{ title: string; imageUrl: string } | null>(null);
   const [promoCodeInput, setPromoCodeInput] = useState('');
   const [promoMessage, setPromoMessage] = useState<string | null>(null);
@@ -114,7 +236,8 @@ export const UserEatView: React.FC<UserEatViewProps> = ({
   const [checkoutError, setCheckoutError] = useState<string | null>(null);
   const [orderSuccess, setOrderSuccess] = useState<FoodOrder | null>(null);
   const googleMapsAvailable = useGoogleMapsAvailable();
-  const [showGoogleMapVisual, setShowGoogleMapVisual] = useState(true);
+  const [showGoogleMapVisual, setShowGoogleMapVisual] = useState(false);
+  const [autoDetectMap, setAutoDetectMap] = useState(false);
   const [detectedLocation, setDetectedLocation] = useState<DetectedUserLocation | null>(null);
 
   const handleLocationDetected = (info: DetectedUserLocation) => {
@@ -130,9 +253,14 @@ export const UserEatView: React.FC<UserEatViewProps> = ({
     }
   };
 
+  const cafeById = useMemo(
+    () => new Map(cafes.map((c) => [c.id, c])),
+    [cafes]
+  );
+
   const activeCafe = useMemo(
-    () => (selectedCafeId === 'all' ? null : cafes.find((c) => c.id === selectedCafeId) || null),
-    [cafes, selectedCafeId]
+    () => (selectedCafeId === 'all' ? null : cafeById.get(selectedCafeId) || null),
+    [cafeById, selectedCafeId]
   );
 
   const availableCategories = useMemo(() => {
@@ -148,12 +276,16 @@ export const UserEatView: React.FC<UserEatViewProps> = ({
     ? selectedCategory
     : 'All';
 
+  useEffect(() => {
+    setVisibleCount(DISH_PAGE_SIZE);
+  }, [selectedCafeId, effectiveCategory, searchQuery]);
+
   const filteredItems = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
     return menuItems.filter((item) => {
       if (selectedCafeId !== 'all' && item.cafeId !== selectedCafeId) return false;
       if (effectiveCategory !== 'All' && item.category !== effectiveCategory) return false;
-      if (searchQuery.trim()) {
-        const q = searchQuery.toLowerCase();
+      if (q) {
         return (
           item.name.toLowerCase().includes(q) ||
           item.description.toLowerCase().includes(q) ||
@@ -163,6 +295,19 @@ export const UserEatView: React.FC<UserEatViewProps> = ({
       return true;
     });
   }, [menuItems, selectedCafeId, effectiveCategory, searchQuery]);
+
+  const visibleDishes = useMemo(
+    () => filteredItems.slice(0, visibleCount),
+    [filteredItems, visibleCount]
+  );
+
+  const cafeItemCounts = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const item of menuItems) {
+      counts.set(item.cafeId, (counts.get(item.cafeId) || 0) + 1);
+    }
+    return counts;
+  }, [menuItems]);
 
   const visibleCafes = useMemo(() => {
     const q = cafeSearchQuery.trim().toLowerCase();
@@ -310,27 +455,18 @@ export const UserEatView: React.FC<UserEatViewProps> = ({
         imageKey: c.imageKey,
       }));
 
-      const res = await fetch('/api/orders', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          cafeId: cartCafe.id,
-          customerName: 'Sufi',
-          dropoffNodeId,
-          dropoffLabel: `${selectedDropoffNode.name}${roomDetail ? ` · ${roomDetail}` : ''}`,
-          fulfillment,
-          items: payloadItems,
-          tip: activeTip,
-          paymentMethod,
-          notes,
-          voucherCode: voucherValidation.eligible && selectedVoucher ? selectedVoucher.code : null,
-        }),
+      const created = await onSubmitOrder({
+        cafeId: cartCafe.id,
+        customerName: 'Sufi',
+        dropoffNodeId,
+        dropoffLabel: `${selectedDropoffNode.name}${roomDetail ? ` · ${roomDetail}` : ''}`,
+        fulfillment,
+        items: payloadItems,
+        tip: activeTip,
+        paymentMethod,
+        notes,
+        voucherCode: voucherValidation.eligible && selectedVoucher ? selectedVoucher.code : null,
       });
-      if (!res.ok) {
-        const err = await res.json();
-        throw new Error(err.error || 'Checkout failed');
-      }
-      const created = (await res.json()) as FoodOrder;
       onClearCart();
       onSelectVoucherCode(null);
       setOrderSuccess(created);
@@ -375,7 +511,7 @@ export const UserEatView: React.FC<UserEatViewProps> = ({
         </div>
       </section>
 
-      {/* Google Maps Visual & Location Detection Card */}
+      {/* Google Maps Visual & Location Detection Card (Lazy-loaded on demand) */}
       {googleMapsAvailable && (
         <section className="rounded-[24px] border border-black/6 dark:border-white/10 bg-white dark:bg-[#1C1C1E] p-4 sm:p-5 space-y-3.5">
           <div className="flex flex-wrap items-center justify-between gap-3">
@@ -395,25 +531,52 @@ export const UserEatView: React.FC<UserEatViewProps> = ({
               </div>
             </div>
 
-            <button
-              type="button"
-              onClick={() => setShowGoogleMapVisual((v) => !v)}
-              className="inline-flex items-center gap-1.5 min-h-[38px] px-3.5 py-1.5 rounded-full bg-zinc-100 dark:bg-[#2C2C2E] text-xs font-semibold text-zinc-700 dark:text-zinc-200 hover:bg-zinc-200 dark:hover:bg-white/15 shrink-0"
-            >
-              <span>{showGoogleMapVisual ? 'Hide Map' : 'Show Map'}</span>
-              {showGoogleMapVisual ? (
-                <ChevronUp className="w-3.5 h-3.5" />
-              ) : (
-                <ChevronDown className="w-3.5 h-3.5" />
+            <div className="flex items-center gap-2 shrink-0 flex-wrap">
+              {!showGoogleMapVisual && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setAutoDetectMap(true);
+                    setShowGoogleMapVisual(true);
+                  }}
+                  className="inline-flex items-center gap-1.5 min-h-[38px] px-3.5 py-1.5 rounded-full bg-orange-500 text-white text-xs font-semibold hover:bg-orange-600 active:scale-95 transition-all"
+                >
+                  <Crosshair className="w-3.5 h-3.5" />
+                  <span>Detect My Location</span>
+                </button>
               )}
-            </button>
+              <button
+                type="button"
+                onClick={() => {
+                  if (!showGoogleMapVisual) setAutoDetectMap(false);
+                  setShowGoogleMapVisual((v) => !v);
+                }}
+                className="inline-flex items-center gap-1.5 min-h-[38px] px-3.5 py-1.5 rounded-full bg-zinc-100 dark:bg-[#2C2C2E] text-xs font-semibold text-zinc-700 dark:text-zinc-200 hover:bg-zinc-200 dark:hover:bg-white/15 shrink-0"
+              >
+                <span>{showGoogleMapVisual ? 'Hide Map' : 'Open Map'}</span>
+                {showGoogleMapVisual ? (
+                  <ChevronUp className="w-3.5 h-3.5" />
+                ) : (
+                  <ChevronDown className="w-3.5 h-3.5" />
+                )}
+              </button>
+            </div>
           </div>
 
           {showGoogleMapVisual && (
-            <RealCampusGoogleMap
-              heightClass="h-[260px] sm:h-[320px]"
-              onLocationDetected={handleLocationDetected}
-            />
+            <Suspense
+              fallback={
+                <div className="h-[260px] sm:h-[320px] rounded-2xl bg-zinc-100 dark:bg-[#0F1116] flex items-center justify-center text-xs text-zinc-500">
+                  Loading Google Maps...
+                </div>
+              }
+            >
+              <GoogleMapsHost
+                heightClass="h-[260px] sm:h-[320px]"
+                onLocationDetected={handleLocationDetected}
+                autoDetectOnMount={autoDetectMap}
+              />
+            </Suspense>
           )}
         </section>
       )}
@@ -452,6 +615,9 @@ export const UserEatView: React.FC<UserEatViewProps> = ({
               <img
                 src={IMAGE_MAP[featuredDish.imageKey]}
                 alt={featuredDish.name}
+                width={144}
+                height={96}
+                decoding="async"
                 referrerPolicy="no-referrer"
                 className="w-28 h-20 sm:w-36 sm:h-24 rounded-2xl object-cover border border-white/15 shrink-0"
               />
@@ -521,7 +687,7 @@ export const UserEatView: React.FC<UserEatViewProps> = ({
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4">
               {visibleCafes.map((cafe) => {
                 const active = selectedCafeId === cafe.id;
-                const itemCount = menuItems.filter((m) => m.cafeId === cafe.id).length;
+                const itemCount = cafeItemCounts.get(cafe.id) || 0;
                 return (
                   <button
                     key={cafe.id}
@@ -539,6 +705,10 @@ export const UserEatView: React.FC<UserEatViewProps> = ({
                     <img
                       src={IMAGE_MAP[cafe.heroImage]}
                       alt={cafe.name}
+                      width={64}
+                      height={64}
+                      loading="lazy"
+                      decoding="async"
                       referrerPolicy="no-referrer"
                       className="w-16 h-16 rounded-2xl object-cover shrink-0"
                     />
@@ -591,6 +761,8 @@ export const UserEatView: React.FC<UserEatViewProps> = ({
                 <img
                   src={board.imageUrl}
                   alt={board.title}
+                  loading="lazy"
+                  decoding="async"
                   className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-200"
                 />
                 <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/45 to-transparent p-3">
@@ -734,6 +906,10 @@ export const UserEatView: React.FC<UserEatViewProps> = ({
                 <img
                   src={IMAGE_MAP[cat.thumb]}
                   alt=""
+                  width={28}
+                  height={28}
+                  loading="lazy"
+                  decoding="async"
                   referrerPolicy="no-referrer"
                   className="w-7 h-7 rounded-full object-cover shrink-0"
                 />
@@ -747,8 +923,8 @@ export const UserEatView: React.FC<UserEatViewProps> = ({
         </span>
       </section>
 
-      {/* Popular Dishes Grid */}
-      <section>
+      {/* Popular Dishes Grid (Windowed for instant render & zero scroll lag) */}
+      <section className="space-y-5">
         {filteredItems.length === 0 ? (
           <div className="rounded-[24px] border border-black/8 dark:border-white/10 bg-white dark:bg-[#1C1C1E] p-12 text-center">
             <p className="text-sm text-zinc-500">
@@ -756,106 +932,53 @@ export const UserEatView: React.FC<UserEatViewProps> = ({
             </p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-5">
-            {filteredItems.map((item) => {
-              const cafe = cafes.find((c) => c.id === item.cafeId);
-              const qty = cart[item.id] || 0;
-              const outOfStock = !item.available || item.stock <= 0;
-              const differentCafeInCart =
-                cartItems.length > 0 && cartItems[0].cafeId !== item.cafeId;
+          <>
+            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-5">
+              {visibleDishes.map((item) => {
+                const cafeName = cafeById.get(item.cafeId)?.name;
+                const qty = cart[item.id] || 0;
+                const differentCafeInCart =
+                  cartItems.length > 0 && cartItems[0].cafeId !== item.cafeId;
 
-              return (
-                <article
-                  key={item.id}
-                  className="rounded-[24px] border border-black/6 dark:border-white/10 bg-white dark:bg-[#1C1C1E] overflow-hidden flex flex-col justify-between transition-transform duration-150 hover:-translate-y-0.5"
+                return (
+                  <MenuDishCard
+                    key={item.id}
+                    item={item}
+                    cafeName={cafeName}
+                    qty={qty}
+                    differentCafeInCart={differentCafeInCart}
+                    onUpdateCart={onUpdateCart}
+                  />
+                );
+              })}
+            </div>
+
+            {filteredItems.length > visibleDishes.length && (
+              <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setVisibleCount((prev) => prev + DISH_PAGE_SIZE)}
+                  className="min-h-[44px] px-6 py-2.5 rounded-full bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 text-xs sm:text-sm font-semibold hover:opacity-90 active:scale-95 transition-all"
                 >
-                  <div>
-                    <div className="relative aspect-[4/3] w-full bg-zinc-900 overflow-hidden">
-                      <img
-                        src={IMAGE_MAP[item.imageKey]}
-                        alt={item.name}
-                        referrerPolicy="no-referrer"
-                        className={`w-full h-full object-cover ${
-                          outOfStock ? 'opacity-40 grayscale' : ''
-                        }`}
-                      />
-                      {outOfStock && (
-                        <div className="absolute inset-0 flex items-center justify-center bg-black/45">
-                          <span className="px-4 py-1.5 rounded-full bg-black/80 text-white text-xs font-semibold">
-                            Sold Out
-                          </span>
-                        </div>
-                      )}
-                    </div>
-
-                    <div className="p-5">
-                      <p className="text-xs text-zinc-500 dark:text-zinc-400">
-                        {cafe?.name} · {item.category} · {item.prepMins}m
-                      </p>
-                      <h3 className="text-base font-semibold text-zinc-900 dark:text-white mt-1">
-                        {item.name}
-                      </h3>
-                      <p className="text-xs text-zinc-600 dark:text-zinc-400 mt-1 line-clamp-2 leading-relaxed">
-                        {item.description}
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="px-5 pb-5 pt-1 flex items-center justify-between gap-3">
-                    <div>
-                      <span className="text-lg font-bold text-zinc-900 dark:text-white font-mono-tabular">
-                        RM {item.price.toFixed(2)}
-                      </span>
-                      <span className="block text-[11px] text-zinc-500 font-mono-tabular">
-                        {item.stock} in stock · {item.calories} kcal
-                      </span>
-                    </div>
-
-                    {qty > 0 ? (
-                      <div className="inline-flex items-center gap-1 rounded-full bg-zinc-100 dark:bg-[#2C2C2E] p-1">
-                        <button
-                          type="button"
-                          onClick={() => onUpdateCart(item.id, -1)}
-                          aria-label={`Remove one ${item.name}`}
-                          className="w-9 h-9 rounded-full flex items-center justify-center text-zinc-700 dark:text-zinc-200 hover:bg-white dark:hover:bg-white/10"
-                        >
-                          <Minus className="w-4 h-4" />
-                        </button>
-                        <span className="w-6 text-center text-sm font-semibold font-mono-tabular">
-                          {qty}
-                        </span>
-                        <button
-                          type="button"
-                          disabled={qty >= item.stock}
-                          onClick={() => onUpdateCart(item.id, 1)}
-                          aria-label={`Add one ${item.name}`}
-                          className="w-9 h-9 rounded-full flex items-center justify-center bg-orange-500 text-white hover:bg-orange-600 disabled:opacity-40"
-                        >
-                          <Plus className="w-4 h-4" />
-                        </button>
-                      </div>
-                    ) : (
-                      <button
-                        type="button"
-                        disabled={outOfStock || differentCafeInCart}
-                        onClick={() => onUpdateCart(item.id, 1)}
-                        aria-label={`Add ${item.name}`}
-                        className="w-11 h-11 rounded-full bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 flex items-center justify-center hover:bg-orange-500 hover:text-white dark:hover:bg-orange-500 dark:hover:text-white disabled:opacity-35 transition-colors active:scale-95"
-                      >
-                        <Plus className="w-5 h-5" />
-                      </button>
-                    )}
-                  </div>
-                </article>
-              );
-            })}
-          </div>
+                  Show {Math.min(DISH_PAGE_SIZE, filteredItems.length - visibleDishes.length)} More Dishes (
+                  {visibleDishes.length} / {filteredItems.length})
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setVisibleCount(filteredItems.length)}
+                  className="min-h-[44px] px-5 py-2.5 rounded-full bg-white dark:bg-[#1C1C1E] border border-black/8 dark:border-white/10 text-xs sm:text-sm font-semibold text-zinc-700 dark:text-zinc-200 hover:border-orange-500 active:scale-95 transition-all"
+                >
+                  Show All ({filteredItems.length})
+                </button>
+              </div>
+            )}
+          </>
         )}
       </section>
 
       {/* Checkout Sheet Drawer (bottom sheet on mobile, right drawer on desktop) */}
       {cartOpen && (
-        <div className="fixed inset-0 z-50 flex items-end sm:items-stretch sm:justify-end bg-black/60 backdrop-blur-sm">
+        <div className="fixed inset-0 z-50 flex items-end sm:items-stretch sm:justify-end bg-black/65">
           <div className="w-full sm:max-w-lg max-h-[92dvh] sm:max-h-full h-auto sm:h-full rounded-t-[28px] sm:rounded-none bg-white dark:bg-[#1C1C1E] border-t sm:border-t-0 sm:border-l border-black/10 dark:border-white/10 flex flex-col overflow-hidden">
             <div className="w-10 h-1.5 rounded-full bg-zinc-300 dark:bg-white/20 mx-auto mt-2.5 sm:hidden shrink-0" />
             <div className="flex items-center justify-between px-5 sm:px-6 py-3.5 sm:py-4 border-b border-black/8 dark:border-white/10 shrink-0">
@@ -1251,7 +1374,7 @@ export const UserEatView: React.FC<UserEatViewProps> = ({
       {/* Official Menu Poster Lightbox Modal */}
       {activePoster && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85"
           onClick={() => setActivePoster(null)}
         >
           <div

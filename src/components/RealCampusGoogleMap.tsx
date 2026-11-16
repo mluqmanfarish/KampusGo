@@ -21,13 +21,8 @@ import {
   Search,
 } from 'lucide-react';
 
-export interface DetectedUserLocation {
-  lat: number;
-  lng: number;
-  accuracyMeters: number;
-  nearestPlaceName: string | null;
-  nearestAddress: string | null;
-}
+import type { DetectedUserLocation } from '../types';
+export type { DetectedUserLocation };
 
 interface RealCampusPlace {
   id: string;
@@ -41,6 +36,7 @@ interface RealCampusGoogleMapProps {
   heightClass?: string;
   title?: string;
   onLocationDetected?: (info: DetectedUserLocation) => void;
+  autoDetectOnMount?: boolean;
 }
 
 const DEFAULT_CAMPUS_QUERY = 'Centre for Foundation Studies IIUM Gambang';
@@ -71,6 +67,7 @@ export const RealCampusGoogleMap: React.FC<RealCampusGoogleMapProps> = ({
   heightClass = 'h-[320px] md:h-[380px]',
   title = 'CFS IIUM Gambang · Google Maps Visual & Location Detection',
   onLocationDetected,
+  autoDetectOnMount = false,
 }) => {
   const map = useMap('cfs-gambang-map');
   const placesLib = useMapsLibrary('places');
@@ -89,6 +86,7 @@ export const RealCampusGoogleMap: React.FC<RealCampusGoogleMapProps> = ({
   const [locationError, setLocationError] = useState<string | null>(null);
   const [showUserInfo, setShowUserInfo] = useState(false);
   const [initialSearchDone, setInitialSearchDone] = useState(false);
+  const [autoDetectDone, setAutoDetectDone] = useState(false);
 
   const runPlaceSearch = useCallback(
     async (queryText: string, centerOnFirst = true) => {
@@ -151,7 +149,7 @@ export const RealCampusGoogleMap: React.FC<RealCampusGoogleMapProps> = ({
     void runPlaceSearch(DEFAULT_CAMPUS_QUERY, true);
   }, [placesLib, map, initialSearchDone, runPlaceSearch]);
 
-  const handleDetectMyLocation = () => {
+  const handleDetectMyLocation = useCallback(() => {
     if (typeof navigator === 'undefined' || !navigator.geolocation) {
       setLocationError('Geolocation is not supported by your browser.');
       return;
@@ -244,7 +242,13 @@ export const RealCampusGoogleMap: React.FC<RealCampusGoogleMapProps> = ({
         maximumAge: 15000,
       }
     );
-  };
+  }, [map, placesLib, onLocationDetected]);
+
+  useEffect(() => {
+    if (!autoDetectOnMount || autoDetectDone || !isLoaded) return;
+    setAutoDetectDone(true);
+    handleDetectMyLocation();
+  }, [autoDetectOnMount, autoDetectDone, isLoaded, handleDetectMyLocation]);
 
   if (
     loadingStatus === APILoadingStatus.FAILED ||

@@ -1,0 +1,6 @@
+{
+  "name": "QuadDrop",
+  "description": "Campus peer-to-peer food ordering, crowdsourced student delivery, parcel hub pickup, and cafe operations platform.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

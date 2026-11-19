@@ -18,11 +18,14 @@ import {
   Crosshair,
   ChevronDown,
   ChevronUp,
+  Fingerprint,
+  ScanFace,
 } from 'lucide-react';
 import { CAMPUS_NODES } from '../data/campus';
 import { IMAGE_MAP } from '../lib/images';
 import { t } from '../lib/i18n';
 import { useGoogleMapsAvailable } from '../lib/mapsContext';
+import type { DeviceAuthState } from '../lib/deviceAuth';
 import { CampusMap } from './CampusMap';
 import type {
   Cafe,
@@ -174,6 +177,9 @@ interface UserEatViewProps {
   onOrderPlaced: (order: FoodOrder) => void;
   onTopUpWallet: (amount: number) => Promise<void>;
   onClaimVoucher: (voucherId: string) => Promise<void>;
+  deviceAuth?: DeviceAuthState;
+  onOpenDeviceAuth?: () => void;
+  onVerifyDeviceAuth?: (actionLabel: string) => Promise<boolean>;
 }
 
 const DISH_PAGE_SIZE = 18;
@@ -213,6 +219,9 @@ export const UserEatView: React.FC<UserEatViewProps> = ({
   onOrderPlaced,
   onTopUpWallet,
   onClaimVoucher,
+  deviceAuth,
+  onOpenDeviceAuth,
+  onVerifyDeviceAuth,
 }) => {
   const [cafeSearchQuery, setCafeSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
@@ -442,6 +451,19 @@ export const UserEatView: React.FC<UserEatViewProps> = ({
 
     if (paymentMethod === 'Campus Wallet' && studentWalletBalance < grandTotal) {
       setCheckoutError('Insufficient Campus Wallet balance. Top up or select a card.');
+      return;
+    }
+
+    if (deviceAuth?.enabled && deviceAuth.requireOnCheckout && onVerifyDeviceAuth) {
+      const approved = await onVerifyDeviceAuth(
+        `Authorize RM ${grandTotal.toFixed(2)} · ${cartCafe.name}`
+      );
+      if (!approved) {
+        setCheckoutError('Device authentication cancelled. Order not submitted.');
+        return;
+      }
+    } else if (cardPin.trim().length < 4) {
+      setCheckoutError('Enter your 4-digit Security PIN.');
       return;
     }
 
@@ -1239,16 +1261,55 @@ export const UserEatView: React.FC<UserEatViewProps> = ({
                     );
                   })}
 
-                  <div className="flex items-center justify-between px-1 pt-1">
-                    <span className="text-xs text-zinc-500">4-digit Security PIN</span>
-                    <input
-                      type="password"
-                      maxLength={4}
-                      value={cardPin}
-                      onChange={(e) => setCardPin(e.target.value)}
-                      className="w-20 px-3 py-1.5 rounded-full bg-zinc-100 dark:bg-[#2C2C2E] text-center text-xs font-mono-tabular"
-                    />
-                  </div>
+                  {deviceAuth?.enabled && deviceAuth.requireOnCheckout ? (
+                    <div className="flex items-center justify-between gap-3 rounded-2xl bg-emerald-500/10 border border-emerald-500/25 px-3.5 py-2.5">
+                      <div className="flex items-center gap-2 text-xs font-medium text-emerald-700 dark:text-emerald-300 min-w-0">
+                        {/Face ID/i.test(deviceAuth.deviceLabel) ? (
+                          <ScanFace className="w-4 h-4 shrink-0" />
+                        ) : (
+                          <Fingerprint className="w-4 h-4 shrink-0" />
+                        )}
+                        <span className="truncate">
+                          {deviceAuth.biometricEnrolled
+                            ? `${deviceAuth.deviceLabel} verifies on pay`
+                            : '4-digit Device PIN verifies on pay'}
+                        </span>
+                      </div>
+                      {onOpenDeviceAuth && (
+                        <button
+                          type="button"
+                          onClick={onOpenDeviceAuth}
+                          className="text-xs font-semibold text-orange-500 hover:underline shrink-0"
+                        >
+                          Manage
+                        </button>
+                      )}
+                    </div>
+                  ) : (
+                    <div className="flex items-center justify-between gap-2 px-1 pt-1 flex-wrap">
+                      <div className="flex items-center gap-2">
+                        <span className="text-xs text-zinc-500">4-digit Security PIN</span>
+                        {onOpenDeviceAuth && (
+                          <button
+                            type="button"
+                            onClick={onOpenDeviceAuth}
+                            className="inline-flex items-center gap-1 text-[11px] font-semibold text-orange-500 hover:underline"
+                          >
+                            <Fingerprint className="w-3.5 h-3.5" />
+                            <span>Enable Face ID / Fingerprint</span>
+                          </button>
+                        )}
+                      </div>
+                      <input
+                        type="password"
+                        inputMode="numeric"
+                        maxLength={4}
+                        value={cardPin}
+                        onChange={(e) => setCardPin(e.target.value.replace(/\D/g, '').slice(0, 4))}
+                        className="w-20 px-3 py-1.5 rounded-full bg-zinc-100 dark:bg-[#2C2C2E] text-center text-xs font-mono-tabular"
+                      />
+                    </div>
+                  )}
                 </div>
 
                 {/* Voucher & Promo Code Section inside Checkout */}

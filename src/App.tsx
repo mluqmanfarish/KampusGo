@@ -16,9 +16,11 @@ import {
   Download,
   Plus,
   Ticket,
+  Fingerprint,
 } from 'lucide-react';
 import { UserEatView } from './components/UserEatView';
 import { LANGUAGE_LABELS, t } from './lib/i18n';
+import { loadDeviceAuthState, saveDeviceAuthState, type DeviceAuthState } from './lib/deviceAuth';
 import {
   loadInitialStore,
   localAddMenuItem,
@@ -72,6 +74,15 @@ const CafeConsoleView = lazy(() =>
 const NotificationCenter = lazy(() =>
   import('./components/NotificationCenter').then((m) => ({ default: m.NotificationCenter }))
 );
+const DeviceAuthSettingsModal = lazy(() =>
+  import('./components/DeviceAuthModal').then((m) => ({ default: m.DeviceAuthSettingsModal }))
+);
+const DeviceAuthChallengeModal = lazy(() =>
+  import('./components/DeviceAuthModal').then((m) => ({ default: m.DeviceAuthChallengeModal }))
+);
+const DeviceLockOverlay = lazy(() =>
+  import('./components/DeviceAuthModal').then((m) => ({ default: m.DeviceLockOverlay }))
+);
 
 const TabFallback = () => (
   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -102,7 +113,28 @@ export default function App() {
     () => (import.meta.env.VITE_GOOGLE_MAPS_API_KEY as string | undefined) || ''
   );
   const [gmpQuotaExceeded, setGmpQuotaExceeded] = useState<boolean>(false);
+  const [deviceAuth, setDeviceAuth] = useState<DeviceAuthState>(() => loadDeviceAuthState());
+  const [isAppLocked, setIsAppLocked] = useState<boolean>(() => {
+    const initial = loadDeviceAuthState();
+    return initial.enabled && initial.requireOnAppOpen;
+  });
+  const [authSettingsOpen, setAuthSettingsOpen] = useState<boolean>(false);
+  const [pendingChallenge, setPendingChallenge] = useState<{
+    label: string;
+    resolve: (ok: boolean) => void;
+  } | null>(null);
   const apiAvailableRef = useRef<boolean>(false);
+
+  const updateDeviceAuth = useCallback((next: DeviceAuthState) => {
+    setDeviceAuth(next);
+    saveDeviceAuthState(next);
+  }, []);
+
+  const requestDeviceAuth = useCallback((actionLabel: string): Promise<boolean> => {
+    return new Promise((resolve) => {
+      setPendingChallenge({ label: actionLabel, resolve });
+    });
+  }, []);
 
   useEffect(() => {
     document.documentElement.classList.toggle('dark', darkMode);
@@ -653,6 +685,23 @@ export default function App() {
 
               <button
                 type="button"
+                onClick={() => setAuthSettingsOpen(true)}
+                aria-label="Device Auth & Biometrics"
+                title={
+                  deviceAuth.enabled
+                    ? `${deviceAuth.biometricEnrolled ? deviceAuth.deviceLabel : 'Device PIN'} Active`
+                    : 'Set up Fingerprint / Face ID'
+                }
+                className="relative inline-flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-zinc-200/70 dark:bg-[#2C2C2E] text-zinc-800 dark:text-zinc-100 active:scale-95 transition-transform"
+              >
+                <Fingerprint className={`w-4 h-4 ${deviceAuth.enabled ? 'text-emerald-500' : ''}`} />
+                {deviceAuth.enabled && (
+                  <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-emerald-500 ring-2 ring-white dark:ring-[#2C2C2E]" />
+                )}
+              </button>
+
+              <button
+                type="button"
                 onClick={() => setDarkMode((d) => !d)}
                 aria-label="Toggle dark mode"
                 className="inline-flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-zinc-200/70 dark:bg-[#2C2C2E] text-zinc-800 dark:text-zinc-100 active:scale-95 transition-transform"
@@ -716,6 +765,9 @@ export default function App() {
                   onOrderPlaced={() => setUserTab('track')}
                   onTopUpWallet={handleTopUpWallet}
                   onClaimVoucher={handleClaimVoucher}
+                  deviceAuth={deviceAuth}
+                  onOpenDeviceAuth={() => setAuthSettingsOpen(true)}
+                  onVerifyDeviceAuth={requestDeviceAuth}
                 />
               )}
 
@@ -792,6 +844,9 @@ export default function App() {
                 onPatchMenuItem={handlePatchMenuItem}
                 onWithdrawCafeWallet={handleWithdrawCafeWallet}
                 onExportCsv={handleExportCsv}
+                deviceAuth={deviceAuth}
+                onOpenDeviceAuth={() => setAuthSettingsOpen(true)}
+                onVerifyDeviceAuth={requestDeviceAuth}
               />
             </Suspense>
           )}
@@ -911,6 +966,53 @@ export default function App() {
                 setActiveToasts((prev) => prev.filter((item) => item.id !== id))
               }
               onMarkAllRead={handleMarkAllRead}
+            />
+          </Suspense>
+        )}
+
+        {/* Device Auth Settings Modal */}
+        {authSettingsOpen && (
+          <Suspense fallback={null}>
+            <DeviceAuthSettingsModal
+              open={authSettingsOpen}
+              state={deviceAuth}
+              onChangeState={updateDeviceAuth}
+              onLockNow={() => setIsAppLocked(true)}
+              onClose={() => setAuthSettingsOpen(false)}
+            />
+          </Suspense>
+        )}
+
+        {/* Device Auth Action Verification Modal (Checkout / Bank Payout) */}
+        {pendingChallenge && (
+          <Suspense fallback={null}>
+            <DeviceAuthChallengeModal
+              open={Boolean(pendingChallenge)}
+              actionLabel={pendingChallenge.label}
+              state={deviceAuth}
+              onSuccess={() => {
+                updateDeviceAuth({ ...deviceAuth, lastVerifiedAt: new Date().toISOString() });
+                pendingChallenge.resolve(true);
+                setPendingChallenge(null);
+              }}
+              onCancel={() => {
+                pendingChallenge.resolve(false);
+                setPendingChallenge(null);
+              }}
+            />
+          </Suspense>
+        )}
+
+        {/* Optional App Lock Screen when requireOnAppOpen is enabled */}
+        {isAppLocked && deviceAuth.enabled && (
+          <Suspense fallback={null}>
+            <DeviceLockOverlay
+              open={isAppLocked}
+              state={deviceAuth}
+              onUnlocked={() => {
+                updateDeviceAuth({ ...deviceAuth, lastVerifiedAt: new Date().toISOString() });
+                setIsAppLocked(false);
+              }}
             />
           </Suspense>
         )}

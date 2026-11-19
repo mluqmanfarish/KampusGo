@@ -11,9 +11,11 @@ import {
   ArrowUpRight,
   Clock,
   Eye,
+  Fingerprint,
 } from 'lucide-react';
 import { IMAGE_MAP } from '../lib/images';
 import { t } from '../lib/i18n';
+import type { DeviceAuthState } from '../lib/deviceAuth';
 import type {
   Cafe,
   CafeTab,
@@ -40,6 +42,9 @@ interface CafeConsoleViewProps {
   onPatchMenuItem: (id: string, patch: Partial<MenuItem>) => Promise<void>;
   onWithdrawCafeWallet: (cafeId: string, amount: number) => Promise<void>;
   onExportCsv: () => void;
+  deviceAuth?: DeviceAuthState;
+  onOpenDeviceAuth?: () => void;
+  onVerifyDeviceAuth?: (actionLabel: string) => Promise<boolean>;
 }
 
 export const CafeConsoleView: React.FC<CafeConsoleViewProps> = ({
@@ -55,6 +60,9 @@ export const CafeConsoleView: React.FC<CafeConsoleViewProps> = ({
   onPatchMenuItem,
   onWithdrawCafeWallet,
   onExportCsv,
+  deviceAuth,
+  onOpenDeviceAuth,
+  onVerifyDeviceAuth,
 }) => {
   const [selectedCafeId, setSelectedCafeId] = useState<string>(cafes[0]?.id || 'cafe-rbsb');
   const [orderFilter, setOrderFilter] = useState<'new' | 'preparing' | 'ready' | 'delivered'>('new');
@@ -121,6 +129,15 @@ export const CafeConsoleView: React.FC<CafeConsoleViewProps> = ({
     if (!amt || amt <= 0 || amt > activeCafe.walletBalance) {
       setWithdrawMsg('Enter an amount within your settled wallet balance.');
       return;
+    }
+    if (deviceAuth?.enabled && deviceAuth.requireOnWalletPayout && onVerifyDeviceAuth) {
+      const approved = await onVerifyDeviceAuth(
+        `Authorize RM ${amt.toFixed(2)} bank payout · ${activeCafe.name}`
+      );
+      if (!approved) {
+        setWithdrawMsg('Payout cancelled — device verification required.');
+        return;
+      }
     }
     await onWithdrawCafeWallet(activeCafe.id, amt);
     setWithdrawMsg(`Transferred RM ${amt.toFixed(2)} to linked campus merchant account.`);
@@ -652,6 +669,33 @@ export const CafeConsoleView: React.FC<CafeConsoleViewProps> = ({
                     <span>{t(lang, 'withdrawFunds')}</span>
                   </button>
                 </div>
+                {onOpenDeviceAuth && (
+                  <div className="flex items-center justify-between gap-2 text-xs">
+                    <span className="inline-flex items-center gap-1.5 text-zinc-500 dark:text-zinc-400">
+                      <Fingerprint
+                        className={`w-3.5 h-3.5 ${
+                          deviceAuth?.enabled && deviceAuth.requireOnWalletPayout
+                            ? 'text-emerald-500'
+                            : 'text-zinc-400'
+                        }`}
+                      />
+                      <span>
+                        {deviceAuth?.enabled && deviceAuth.requireOnWalletPayout
+                          ? `Protected by ${
+                              deviceAuth.biometricEnrolled ? deviceAuth.deviceLabel : 'Device PIN'
+                            }`
+                          : 'Biometric payout guard off'}
+                      </span>
+                    </span>
+                    <button
+                      type="button"
+                      onClick={onOpenDeviceAuth}
+                      className="font-semibold text-orange-500 hover:underline shrink-0"
+                    >
+                      {deviceAuth?.enabled ? 'Settings' : 'Enable Face ID / PIN'}
+                    </button>
+                  </div>
+                )}
                 {withdrawMsg && (
                   <p className="text-xs text-emerald-500 font-medium">{withdrawMsg}</p>
                 )}

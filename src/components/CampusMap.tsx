@@ -11,7 +11,7 @@ import { useGoogleMapsAvailable } from '../lib/mapsContext';
 import type { CampusNode } from '../types';
 
 const GoogleMapsHost = lazy(() =>
-  import('./GoogleMapsHost').then((m) => ({ default: m.GoogleMapsHost }))
+  import('./RealCampusGoogleMap').then((m) => ({ default: m.GoogleMapsHost }))
 );
 
 interface CampusMapProps {

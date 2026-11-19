@@ -1,6 +1,7 @@
 /// <reference types="google.maps" />
 import React, { useCallback, useEffect, useState } from 'react';
 import {
+  APIProvider,
   Map as GoogleMap,
   AdvancedMarker,
   Pin,
@@ -20,7 +21,7 @@ import {
   MapPin,
   Search,
 } from 'lucide-react';
-
+import { useGoogleMapsApiKey } from '../lib/mapsContext';
 import type { DetectedUserLocation } from '../types';
 export type { DetectedUserLocation };
 
@@ -492,5 +493,21 @@ export const RealCampusGoogleMap: React.FC<RealCampusGoogleMapProps> = ({
         )}
       </div>
     </div>
+  );
+};
+
+export const GoogleMapsHost: React.FC<RealCampusGoogleMapProps> = (props) => {
+  const apiKey = useGoogleMapsApiKey();
+  if (!apiKey) return null;
+
+  return (
+    <APIProvider
+      apiKey={apiKey}
+      libraries={['places', 'marker', 'core']}
+      language="en"
+      region="MY"
+    >
+      <RealCampusGoogleMap {...props} />
+    </APIProvider>
   );
 };

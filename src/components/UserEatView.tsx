@@ -38,7 +38,7 @@ import type {
 } from '../types';
 
 const GoogleMapsHost = lazy(() =>
-  import('./GoogleMapsHost').then((m) => ({ default: m.GoogleMapsHost }))
+  import('./RealCampusGoogleMap').then((m) => ({ default: m.GoogleMapsHost }))
 );
 
 interface OrderSubmitPayload {

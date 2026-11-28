@@ -289,7 +289,7 @@ export const UserVouchersView: React.FC<UserVouchersViewProps> = ({
             </button>
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-5">
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-4 sm:gap-5">
             {filteredVouchers.map((voucher) => {
               const isSelected = selectedVoucherCode?.toUpperCase() === voucher.code.toUpperCase();
               const targetCafe = voucher.cafeId

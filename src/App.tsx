@@ -20,6 +20,8 @@ import {
   SlidersHorizontal,
   X,
   ChevronRight,
+  Maximize2,
+  Minimize2,
 } from 'lucide-react';
 import { KampusGoAppIcon, KampusGoWordmark } from './components/KampusGoBrand';
 import { UserEatView } from './components/UserEatView';
@@ -128,7 +130,47 @@ export default function App() {
     label: string;
     resolve: (ok: boolean) => void;
   } | null>(null);
+  const [isFullscreen, setIsFullscreen] = useState<boolean>(false);
   const apiAvailableRef = useRef<boolean>(false);
+
+  const canFullscreen =
+    typeof document !== 'undefined' &&
+    Boolean(document.fullscreenEnabled || (document as Document & { webkitFullscreenEnabled?: boolean }).webkitFullscreenEnabled);
+
+  const handleToggleFullscreen = useCallback(async () => {
+    try {
+      const doc = document as Document & {
+        webkitFullscreenElement?: Element | null;
+        webkitExitFullscreen?: () => Promise<void>;
+      };
+      const el = document.documentElement as HTMLElement & {
+        webkitRequestFullscreen?: () => Promise<void>;
+      };
+      const active = Boolean(document.fullscreenElement || doc.webkitFullscreenElement);
+      if (active) {
+        if (document.exitFullscreen) await document.exitFullscreen();
+        else if (doc.webkitExitFullscreen) await doc.webkitExitFullscreen();
+      } else {
+        if (el.requestFullscreen) await el.requestFullscreen();
+        else if (el.webkitRequestFullscreen) await el.webkitRequestFullscreen();
+      }
+    } catch {
+      // Ignore if host iframe blocks native Fullscreen API; full-viewport shell remains active
+    }
+  }, []);
+
+  useEffect(() => {
+    const syncFullscreen = () => {
+      const doc = document as Document & { webkitFullscreenElement?: Element | null };
+      setIsFullscreen(Boolean(document.fullscreenElement || doc.webkitFullscreenElement));
+    };
+    document.addEventListener('fullscreenchange', syncFullscreen);
+    document.addEventListener('webkitfullscreenchange', syncFullscreen);
+    return () => {
+      document.removeEventListener('fullscreenchange', syncFullscreen);
+      document.removeEventListener('webkitfullscreenchange', syncFullscreen);
+    };
+  }, []);
 
   const updateDeviceAuth = useCallback((next: DeviceAuthState) => {
     setDeviceAuth(next);
@@ -588,9 +630,9 @@ export default function App() {
 
   return (
     <MapsApiKeyContext.Provider value={mapsApiKey}>
-      <div className="min-h-screen ambient-stage bg-[#F3F7F8] dark:bg-[#080C0E] text-slate-900 dark:text-slate-50 pb-28 sm:pb-32">
+      <div className="h-[100dvh] w-full flex flex-col overflow-hidden ambient-stage bg-[#F3F7F8] dark:bg-[#080C0E] text-slate-900 dark:text-slate-50">
         {gmpQuotaExceeded && (
-          <div className="bg-amber-50 dark:bg-amber-950/60 border-b border-amber-200 dark:border-amber-500/30 text-amber-900 dark:text-amber-200 px-4 py-2 text-xs text-center sticky top-0 z-50">
+          <div className="shrink-0 bg-amber-50 dark:bg-amber-950/60 border-b border-amber-200 dark:border-amber-500/30 text-amber-900 dark:text-amber-200 px-4 py-2 text-xs text-center z-50">
             <span>
               Google Maps Platform quota reached. If you are the app owner, visit{' '}
               <a
@@ -606,9 +648,9 @@ export default function App() {
           </div>
         )}
 
-        {/* Apple Liquid Glass Floating Navigation Bar */}
-        <header className="sticky top-0 z-40 liquid-glass">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-3 sm:gap-6">
+        {/* Apple Liquid Glass Top Navigation Bar (Edge-to-Edge Full-Screen App Shell) */}
+        <header className="shrink-0 z-40 liquid-glass pt-safe">
+          <div className="w-full px-4 sm:px-6 lg:px-8 pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] h-14 flex items-center justify-between gap-3 sm:gap-6">
             <a
               href="#top"
               onClick={(e) => {
@@ -713,6 +755,22 @@ export default function App() {
                 {darkMode ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
               </button>
 
+              {canFullscreen && (
+                <button
+                  type="button"
+                  onClick={() => void handleToggleFullscreen()}
+                  aria-label={isFullscreen ? 'Exit full screen' : 'Enter full screen'}
+                  title={isFullscreen ? 'Exit Full Screen' : 'Full Screen App'}
+                  className="hidden sm:inline-flex items-center justify-center w-10 h-10 rounded-full liquid-glass-pill text-zinc-800 dark:text-zinc-100 active:scale-95 transition-transform"
+                >
+                  {isFullscreen ? (
+                    <Minimize2 className="w-4 h-4 text-brand dark:text-brand-glow" />
+                  ) : (
+                    <Maximize2 className="w-4 h-4" />
+                  )}
+                </button>
+              )}
+
               <button
                 type="button"
                 onClick={() => setMobilePrefsOpen(true)}
@@ -753,8 +811,8 @@ export default function App() {
           </div>
         </header>
 
-        {/* Main Content */}
-        <main className="max-w-7xl mx-auto px-4 sm:px-6 py-4 sm:py-8">
+        {/* Full-Screen Scrollable Content Pane */}
+        <main className="flex-1 min-h-0 overflow-y-auto overscroll-y-contain w-full px-4 sm:px-6 lg:px-8 pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] pt-4 sm:pt-6 pb-28 sm:pb-32">
           {mode === 'user' ? (
             <>
               {userTab === 'eat' && (
@@ -1133,6 +1191,34 @@ export default function App() {
                   </div>
                   <ChevronRight className="w-4 h-4 text-zinc-400" />
                 </button>
+
+                {canFullscreen && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMobilePrefsOpen(false);
+                      void handleToggleFullscreen();
+                    }}
+                    className="w-full px-4 py-3.5 flex items-center justify-between text-left hover:bg-black/[0.02] dark:hover:bg-white/[0.03]"
+                  >
+                    <div className="flex items-center gap-3">
+                      {isFullscreen ? (
+                        <Minimize2 className="w-4 h-4 text-brand dark:text-brand-glow" />
+                      ) : (
+                        <Maximize2 className="w-4 h-4 text-zinc-400" />
+                      )}
+                      <div>
+                        <p className="text-sm font-medium">
+                          {isFullscreen ? 'Exit Full Screen' : 'Full Screen App'}
+                        </p>
+                        <p className="text-xs text-zinc-500 dark:text-zinc-400">
+                          {isFullscreen ? 'Tap to restore browser bars' : 'Expand across entire display'}
+                        </p>
+                      </div>
+                    </div>
+                    <ChevronRight className="w-4 h-4 text-zinc-400" />
+                  </button>
+                )}
               </div>
             </div>
           </div>

@@ -17,7 +17,10 @@
   }
 
   html,
-  body {
+  body,
+  #root {
+    height: 100%;
+    width: 100%;
     overflow-x: hidden;
     -webkit-tap-highlight-color: transparent;
   }
@@ -145,6 +148,10 @@
 
 .dark .ambient-stage {
   background-image: radial-gradient(ellipse 85% 38% at 50% -6%, rgba(18, 165, 188, 0.14), transparent 72%);
+}
+
+.pt-safe {
+  padding-top: env(safe-area-inset-top);
 }
 
 .pb-safe {

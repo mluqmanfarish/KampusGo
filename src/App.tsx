@@ -95,7 +95,7 @@ const TabFallback = () => (
     {[1, 2].map((n) => (
       <div
         key={n}
-        className="h-48 rounded-[22px] border border-black/5 dark:border-white/8 bg-white dark:bg-[#1C1C1E] animate-pulse"
+        className="h-48 rounded-2xl border border-slate-900/8 dark:border-white/8 bg-white dark:bg-[#13181C]"
       />
     ))}
   </div>
@@ -630,7 +630,7 @@ export default function App() {
 
   return (
     <MapsApiKeyContext.Provider value={mapsApiKey}>
-      <div className="h-[100dvh] w-full flex flex-col overflow-hidden ambient-stage bg-[#F3F7F8] dark:bg-[#080C0E] text-slate-900 dark:text-slate-50">
+      <div className="h-[100dvh] w-full flex flex-col overflow-hidden bg-[#F5F7FA] dark:bg-[#0D1114] text-slate-900 dark:text-slate-100">
         {gmpQuotaExceeded && (
           <div className="shrink-0 bg-amber-50 dark:bg-amber-950/60 border-b border-amber-200 dark:border-amber-500/30 text-amber-900 dark:text-amber-200 px-4 py-2 text-xs text-center z-50">
             <span>
@@ -661,18 +661,18 @@ export default function App() {
               aria-label="KampusGo Home"
               className="inline-flex items-center gap-2 whitespace-nowrap shrink-0"
             >
-              <KampusGoAppIcon className="w-7 h-7 sm:w-8 sm:h-8 shrink-0 rounded-[8px] sm:rounded-[9px] shadow-xs" />
-              <KampusGoWordmark className="h-[22px] sm:h-[26px] w-auto shrink-0" />
+              <KampusGoAppIcon className="w-8 h-8 shrink-0 rounded-lg" />
+              <KampusGoWordmark className="h-6 w-auto shrink-0" />
             </a>
 
             {/* Segmented Mode Control */}
-            <div className="inline-flex p-0.5 sm:p-1 rounded-full liquid-glass-pill shrink-0">
+            <div className="inline-flex p-1 rounded-full liquid-glass-pill shrink-0">
               <button
                 type="button"
                 onClick={() => setMode('user')}
-                className={`px-3 sm:px-4 py-1.5 rounded-full text-[11px] sm:text-xs font-semibold transition-all duration-150 whitespace-nowrap shrink-0 active:scale-[0.97] min-h-[34px] ${
+                className={`px-3 sm:px-4 py-1 rounded-full text-xs font-medium transition-colors duration-150 whitespace-nowrap shrink-0 active:scale-[0.98] min-h-9 ${
                   mode === 'user'
-                    ? 'bg-zinc-900 text-white dark:bg-white dark:text-zinc-900 shadow-xs'
+                    ? 'bg-zinc-900 text-white dark:bg-white dark:text-zinc-900'
                     : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white'
                 }`}
               >
@@ -682,9 +682,9 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => setMode('cafe')}
-                className={`px-3 sm:px-4 py-1.5 rounded-full text-[11px] sm:text-xs font-semibold transition-all duration-150 whitespace-nowrap shrink-0 active:scale-[0.97] min-h-[34px] ${
+                className={`px-3 sm:px-4 py-1 rounded-full text-xs font-medium transition-colors duration-150 whitespace-nowrap shrink-0 active:scale-[0.98] min-h-9 ${
                   mode === 'cafe'
-                    ? 'bg-zinc-900 text-white dark:bg-white dark:text-zinc-900 shadow-xs'
+                    ? 'bg-zinc-900 text-white dark:bg-white dark:text-zinc-900'
                     : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white'
                 }`}
               >
@@ -726,7 +726,7 @@ export default function App() {
               >
                 <Bell className="w-4 h-4" />
                 {unreadCount > 0 && (
-                  <span className="absolute -top-0.5 -right-0.5 min-w-[17px] h-[17px] px-1 rounded-full bg-brand-solid text-white text-[10px] font-bold font-mono-tabular flex items-center justify-center">
+                  <span className="absolute -top-0.5 -right-0.5 min-w-4 h-4 px-1 rounded-full bg-brand-solid text-white text-[11px] font-medium font-mono-tabular flex items-center justify-center">
                     {unreadCount}
                   </span>
                 )}
@@ -787,9 +787,9 @@ export default function App() {
                     setUserTab('eat');
                     setCartOpen(true);
                   }}
-                  className="hidden sm:inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-brand-solid text-white text-xs font-semibold hover:bg-brand-hover active:scale-[0.97] transition-all whitespace-nowrap shrink-0 shadow-xs"
+                  className="hidden sm:inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-brand-solid text-white text-xs font-medium hover:bg-brand-hover active:scale-[0.98] transition-[background-color,transform] duration-150 whitespace-nowrap shrink-0"
                 >
-                  <ShoppingBag className="w-3.5 h-3.5" />
+                  <ShoppingBag className="w-4 h-4" />
                   <span>
                     {t(lang, 'bag')} ({cartSummary.count})
                   </span>
@@ -801,9 +801,9 @@ export default function App() {
                 <button
                   type="button"
                   onClick={handleExportCsv}
-                  className="hidden sm:inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-brand-solid text-white text-xs font-semibold hover:bg-brand-hover active:scale-[0.97] transition-all whitespace-nowrap shrink-0 shadow-xs"
+                  className="hidden sm:inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-brand-solid text-white text-xs font-medium hover:bg-brand-hover active:scale-[0.98] transition-[background-color,transform] duration-150 whitespace-nowrap shrink-0"
                 >
-                  <Download className="w-3.5 h-3.5" />
+                  <Download className="w-4 h-4" />
                   <span>{t(lang, 'exportReport')}</span>
                 </button>
               )}
@@ -929,7 +929,7 @@ export default function App() {
           className="fixed bottom-[max(0.65rem,env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 z-40 w-[calc(100%-0.75rem)] sm:w-[calc(100%-1.5rem)] max-w-[580px]"
         >
           {mode === 'user' ? (
-            <div className="rounded-full liquid-glass-dock px-1.5 sm:px-2 py-1.5 flex items-center justify-between gap-0.5 sm:gap-1">
+            <div className="rounded-full liquid-glass-dock p-1.5 flex items-center justify-between gap-1">
               {userNavItems.map((item) => {
                 const active = userTab === item.id;
                 return (
@@ -937,14 +937,14 @@ export default function App() {
                     key={item.id}
                     type="button"
                     onClick={() => setUserTab(item.id)}
-                    className={`flex-1 min-w-0 min-h-[44px] sm:min-h-[46px] px-0.5 sm:px-2 py-1.5 rounded-full flex flex-col items-center justify-center gap-0.5 transition-all duration-150 active:scale-95 ${
+                    className={`flex-1 min-w-0 min-h-11 px-1 sm:px-2 py-1.5 rounded-full flex flex-col items-center justify-center gap-0.5 transition-colors duration-150 active:scale-[0.98] ${
                       active
-                        ? 'bg-zinc-900 text-white dark:bg-white dark:text-zinc-900 shadow-xs'
+                        ? 'bg-zinc-900 text-white dark:bg-white dark:text-zinc-900'
                         : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white'
                     }`}
                   >
                     {item.icon}
-                    <span className="text-[9.5px] sm:text-[10px] font-semibold tracking-tight whitespace-nowrap truncate max-w-full">
+                    <span className="text-[11px] font-medium whitespace-nowrap truncate max-w-full">
                       <span className="sm:hidden">{item.mobileLabel}</span>
                       <span className="hidden sm:inline">{item.label}</span>
                     </span>
@@ -959,18 +959,18 @@ export default function App() {
                   setCartOpen(true);
                 }}
                 aria-label="Open Order Bag"
-                className="relative ml-0.5 sm:ml-1 w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-brand-solid text-white flex items-center justify-center shadow-md shadow-brand/30 hover:bg-brand-hover active:scale-95 transition-transform shrink-0"
+                className="relative ml-1 w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-brand-solid text-white flex items-center justify-center shadow-sm hover:bg-brand-hover active:scale-[0.98] transition-[background-color,transform] duration-150 shrink-0"
               >
                 <ShoppingBag className="w-5 h-5" />
                 {cartSummary.count > 0 && (
-                  <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-slate-900 dark:bg-white text-white dark:text-brand-ink text-[10px] font-bold font-mono-tabular flex items-center justify-center shadow">
+                  <span className="absolute -top-1 -right-1 min-w-4 h-4 px-1 rounded-full bg-slate-900 dark:bg-white text-white dark:text-brand-ink text-[11px] font-medium font-mono-tabular flex items-center justify-center">
                     {cartSummary.count}
                   </span>
                 )}
               </button>
             </div>
           ) : (
-            <div className="rounded-full liquid-glass-dock px-1.5 sm:px-2 py-1.5 flex items-center justify-between gap-1">
+            <div className="rounded-full liquid-glass-dock p-1.5 flex items-center justify-between gap-1">
               {cafeNavItems.slice(0, 2).map((item) => {
                 const active = cafeTab === item.id;
                 return (
@@ -978,14 +978,14 @@ export default function App() {
                     key={item.id}
                     type="button"
                     onClick={() => setCafeTab(item.id)}
-                    className={`flex-1 min-w-0 min-h-[44px] sm:min-h-[46px] px-1.5 sm:px-2 py-1.5 rounded-full flex flex-col items-center justify-center gap-0.5 transition-all duration-150 active:scale-95 ${
+                    className={`flex-1 min-w-0 min-h-11 px-2 py-1.5 rounded-full flex flex-col items-center justify-center gap-0.5 transition-colors duration-150 active:scale-[0.98] ${
                       active
-                        ? 'bg-zinc-900 text-white dark:bg-white dark:text-zinc-900 shadow-xs'
+                        ? 'bg-zinc-900 text-white dark:bg-white dark:text-zinc-900'
                         : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white'
                     }`}
                   >
                     {item.icon}
-                    <span className="text-[9.5px] sm:text-[10px] font-semibold tracking-tight whitespace-nowrap truncate max-w-full">
+                    <span className="text-[11px] font-medium whitespace-nowrap truncate max-w-full">
                       {item.label}
                     </span>
                   </button>
@@ -996,7 +996,7 @@ export default function App() {
                 type="button"
                 onClick={() => setCafeTab('menu')}
                 aria-label="Manage Menu"
-                className="relative mx-0.5 sm:mx-1 w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-brand-solid text-white flex items-center justify-center shadow-md shadow-brand/30 hover:bg-brand-hover active:scale-95 transition-transform shrink-0"
+                className="relative mx-1 w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-brand-solid text-white flex items-center justify-center shadow-sm hover:bg-brand-hover active:scale-[0.98] transition-[background-color,transform] duration-150 shrink-0"
               >
                 <Plus className="w-5 h-5" />
               </button>
@@ -1008,14 +1008,14 @@ export default function App() {
                     key={item.id}
                     type="button"
                     onClick={() => setCafeTab(item.id)}
-                    className={`flex-1 min-w-0 min-h-[44px] sm:min-h-[46px] px-1.5 sm:px-2 py-1.5 rounded-full flex flex-col items-center justify-center gap-0.5 transition-all duration-150 active:scale-95 ${
+                    className={`flex-1 min-w-0 min-h-11 px-2 py-1.5 rounded-full flex flex-col items-center justify-center gap-0.5 transition-colors duration-150 active:scale-[0.98] ${
                       active
-                        ? 'bg-zinc-900 text-white dark:bg-white dark:text-zinc-900 shadow-xs'
+                        ? 'bg-zinc-900 text-white dark:bg-white dark:text-zinc-900'
                         : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white'
                     }`}
                   >
                     {item.icon}
-                    <span className="text-[9.5px] sm:text-[10px] font-semibold tracking-tight whitespace-nowrap truncate max-w-full">
+                    <span className="text-[11px] font-medium whitespace-nowrap truncate max-w-full">
                       {item.label}
                     </span>
                   </button>
@@ -1082,11 +1082,11 @@ export default function App() {
           >
             <div
               onClick={(e) => e.stopPropagation()}
-              className="w-full rounded-t-[28px] liquid-glass-sheet p-5 pb-safe space-y-4"
+              className="w-full rounded-t-3xl liquid-glass-sheet p-5 pb-safe space-y-4"
             >
               <div className="w-10 h-1 rounded-full bg-zinc-400/50 dark:bg-white/25 mx-auto" />
               <div className="flex items-center justify-between">
-                <h2 className="text-base font-bold text-zinc-900 dark:text-white">Preferences</h2>
+                <h2 className="text-base font-semibold text-zinc-900 dark:text-white">Preferences</h2>
                 <button
                   type="button"
                   onClick={() => setMobilePrefsOpen(false)}
@@ -1103,7 +1103,7 @@ export default function App() {
                     <Wallet className="w-4 h-4 text-brand dark:text-brand-glow" />
                     <span className="text-sm font-medium">Campus Wallet</span>
                   </div>
-                  <span className="text-sm font-bold font-mono-tabular">
+                  <span className="text-sm font-semibold font-mono-tabular">
                     RM {store.studentWalletBalance.toFixed(2)}
                   </span>
                 </div>

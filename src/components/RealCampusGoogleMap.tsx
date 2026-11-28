@@ -268,7 +268,7 @@ export const RealCampusGoogleMap: React.FC<RealCampusGoogleMapProps> = ({
   }
 
   return (
-    <div className="surface-card rounded-[24px] overflow-hidden">
+    <div className="surface-card rounded-2xl overflow-hidden">
       {/* Header Bar */}
       <div className="px-4 py-3 border-b border-black/[0.06] dark:border-white/[0.08] flex flex-wrap items-center justify-between gap-2.5">
         <div className="flex items-center gap-2 min-w-0">
@@ -282,7 +282,7 @@ export const RealCampusGoogleMap: React.FC<RealCampusGoogleMapProps> = ({
           <button
             type="button"
             onClick={() => setMapTypeId((prev) => (prev === 'roadmap' ? 'hybrid' : 'roadmap'))}
-            className="liquid-glass-pill inline-flex items-center gap-1.5 min-h-[36px] px-3 py-1.5 rounded-full text-xs font-semibold text-zinc-700 dark:text-zinc-200 hover:bg-black/5 dark:hover:bg-white/10 transition-colors"
+            className="liquid-glass-pill inline-flex items-center gap-1.5 min-h-9 px-3 py-1.5 rounded-full text-xs font-semibold text-zinc-700 dark:text-zinc-200 hover:bg-black/5 dark:hover:bg-white/10 transition-colors"
           >
             <Layers className="w-3.5 h-3.5 text-brand dark:text-brand-glow" />
             <span>{mapTypeId === 'roadmap' ? 'Satellite' : 'Map'}</span>
@@ -292,14 +292,14 @@ export const RealCampusGoogleMap: React.FC<RealCampusGoogleMapProps> = ({
             type="button"
             disabled={detecting}
             onClick={handleDetectMyLocation}
-            className="inline-flex items-center gap-1.5 min-h-[36px] px-3.5 py-1.5 rounded-full bg-brand-solid text-white text-xs font-semibold hover:bg-brand-hover disabled:opacity-60 active:scale-95 transition-all whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 min-h-9 px-3.5 py-1.5 rounded-full bg-brand-solid text-white text-xs font-semibold hover:bg-brand-hover disabled:opacity-60 transition-colors whitespace-nowrap"
           >
             {detecting ? (
               <Loader2 className="w-3.5 h-3.5 animate-spin" />
             ) : (
               <Crosshair className="w-3.5 h-3.5" />
             )}
-            <span>{detecting ? 'Detecting...' : 'Detect My Location'}</span>
+            <span>{detecting ? 'Detecting' : 'Detect My Location'}</span>
           </button>
         </div>
       </div>
@@ -319,17 +319,17 @@ export const RealCampusGoogleMap: React.FC<RealCampusGoogleMapProps> = ({
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Find CFS IIUM landmark or Mahallah on Google Maps..."
+              placeholder="Find CFS IIUM landmark or Mahallah"
               aria-label="Search campus place on Google Maps"
-              className="w-full min-h-[38px] pl-8 pr-3 py-1.5 rounded-full bg-white dark:bg-[#2C2C2E] border border-black/[0.08] dark:border-white/[0.1] text-xs text-zinc-900 dark:text-white placeholder:text-zinc-400 focus:outline-none focus:border-brand"
+              className="w-full min-h-10 pl-8 pr-3 py-1.5 rounded-full bg-white dark:bg-[#2C2C2E] border border-black/[0.08] dark:border-white/[0.1] text-xs text-zinc-900 dark:text-white placeholder:text-zinc-400 focus:outline-none focus:border-brand"
             />
           </div>
           <button
             type="submit"
             disabled={searching || !searchQuery.trim()}
-            className="min-h-[38px] px-3.5 py-1.5 rounded-full bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 text-xs font-semibold disabled:opacity-40 shrink-0"
+            className="min-h-10 px-3.5 py-1.5 rounded-full bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 text-xs font-semibold disabled:opacity-40 shrink-0"
           >
-            {searching ? '...' : 'Find'}
+            {searching ? 'Finding' : 'Find'}
           </button>
         </form>
 
@@ -346,7 +346,7 @@ export const RealCampusGoogleMap: React.FC<RealCampusGoogleMapProps> = ({
                 setSearchQuery(preset.query);
                 void runPlaceSearch(preset.query, true);
               }}
-              className="liquid-glass-pill min-h-[32px] px-3 py-1 rounded-full text-[11px] font-medium text-zinc-700 dark:text-zinc-300 hover:text-brand-ink dark:hover:text-brand-glow whitespace-nowrap shrink-0 transition-colors"
+              className="liquid-glass-pill min-h-8 px-3 py-1 rounded-full text-[11px] font-medium text-zinc-700 dark:text-zinc-300 hover:text-brand-ink dark:hover:text-brand-glow whitespace-nowrap shrink-0 transition-colors"
             >
               {preset.label}
             </button>
@@ -359,7 +359,7 @@ export const RealCampusGoogleMap: React.FC<RealCampusGoogleMapProps> = ({
         {!isLoaded && (
           <div className="absolute inset-0 z-10 flex items-center justify-center bg-zinc-100/80 dark:bg-[#0F1116]/80 text-xs text-zinc-500 gap-2">
             <Loader2 className="w-4 h-4 animate-spin text-brand" />
-            <span>Loading Google Maps...</span>
+            <span>Loading Google Maps</span>
           </div>
         )}
 
@@ -427,7 +427,7 @@ export const RealCampusGoogleMap: React.FC<RealCampusGoogleMapProps> = ({
               onCloseClick={() => setSelectedPlace(null)}
             >
               <div className="p-1 text-zinc-900 space-y-1">
-                <p className="text-xs font-bold leading-snug">{selectedPlace.name}</p>
+                <p className="text-xs font-semibold leading-snug">{selectedPlace.name}</p>
                 <p className="text-[11px] text-zinc-600 leading-snug">{selectedPlace.address}</p>
                 {selectedPlace.googleMapsURI && (
                   <a
@@ -451,7 +451,7 @@ export const RealCampusGoogleMap: React.FC<RealCampusGoogleMapProps> = ({
               onCloseClick={() => setShowUserInfo(false)}
             >
               <div className="p-1 text-zinc-900 space-y-1">
-                <p className="text-xs font-bold">Your Detected Location</p>
+                <p className="text-xs font-semibold">Your Detected Location</p>
                 {detectedLocation.nearestPlaceName && (
                   <p className="text-[11px] font-medium text-sky-700">
                     Near: {detectedLocation.nearestPlaceName}

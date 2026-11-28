@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Ticket, CheckCircle2, ArrowRight, Search, X } from 'lucide-react';
+import { Ticket, CheckCircle2, Check, ArrowRight, Search, X } from 'lucide-react';
 import { t } from '../lib/i18n';
 import type { Cafe, Language, Voucher } from '../types';
 
@@ -127,7 +127,7 @@ export const UserVouchersView: React.FC<UserVouchersViewProps> = ({
             <Ticket className="w-3.5 h-3.5" />
             <span>CFS IIUM Gambang Deals</span>
           </p>
-          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-zinc-900 dark:text-white mt-0.5">
+          <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-zinc-900 dark:text-white mt-0.5">
             {t(lang, 'vouchersTitle')}
           </h1>
         </div>
@@ -137,13 +137,13 @@ export const UserVouchersView: React.FC<UserVouchersViewProps> = ({
             type="text"
             value={promoCodeInput}
             onChange={(e) => setPromoCodeInput(e.target.value)}
-            placeholder="Enter promo code (e.g. CFSFREE, RBSBPANAS)"
+            placeholder="Promo code (e.g. CFSFREE)"
             aria-label="Enter campus promo code"
-            className="flex-1 min-h-[46px] px-4 py-2.5 rounded-full bg-white dark:bg-[#11171B] border border-black/8 dark:border-white/10 text-sm font-mono-tabular uppercase placeholder:normal-case text-zinc-900 dark:text-white placeholder:text-zinc-400 focus:outline-none focus:border-brand"
+            className="flex-1 min-h-11 px-4 py-2.5 rounded-full bg-white dark:bg-[#13181C] border border-black/8 dark:border-white/10 text-sm font-mono-tabular uppercase placeholder:normal-case text-zinc-900 dark:text-white placeholder:text-zinc-400 focus:outline-none focus:border-brand"
           />
           <button
             type="submit"
-            className="min-h-[46px] px-5 py-2.5 rounded-full bg-brand-solid text-white text-xs font-semibold hover:bg-brand-hover active:scale-95 transition-all whitespace-nowrap shrink-0"
+            className="min-h-11 px-5 py-2.5 rounded-full bg-brand-solid text-white text-xs font-semibold hover:bg-brand-hover transition-colors whitespace-nowrap shrink-0"
           >
             Redeem
           </button>
@@ -152,7 +152,7 @@ export const UserVouchersView: React.FC<UserVouchersViewProps> = ({
 
       {promoFeedback && (
         <div
-          className={`rounded-[20px] border px-4 py-3 text-xs font-medium flex items-center justify-between gap-3 ${
+          className={`rounded-2xl border px-4 py-3 text-xs font-medium flex items-center justify-between gap-3 ${
             promoFeedback.type === 'success'
               ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
               : 'border-amber-500/30 bg-amber-500/10 text-amber-600 dark:text-amber-400'
@@ -171,21 +171,21 @@ export const UserVouchersView: React.FC<UserVouchersViewProps> = ({
       )}
 
       {/* Compact 3-Column Summary Strip */}
-      <section className="surface-card rounded-[20px] grid grid-cols-3 divide-x divide-black/6 dark:divide-white/8 overflow-hidden">
+      <section className="surface-card rounded-2xl grid grid-cols-3 divide-x divide-black/6 dark:divide-white/8 overflow-hidden">
         <div className="p-3.5 sm:p-5">
           <p className="text-[11px] sm:text-xs text-zinc-500 dark:text-zinc-400">Available</p>
-          <p className="text-lg sm:text-2xl font-bold font-mono-tabular mt-0.5">{stats.availableCount}</p>
+          <p className="text-lg sm:text-2xl font-semibold font-mono-tabular mt-0.5">{stats.availableCount}</p>
         </div>
         <div className="p-3.5 sm:p-5">
           <p className="text-[11px] sm:text-xs text-zinc-500 dark:text-zinc-400">In Wallet</p>
-          <p className="text-lg sm:text-2xl font-bold text-brand-ink dark:text-brand-glow font-mono-tabular mt-0.5">
+          <p className="text-lg sm:text-2xl font-semibold text-brand-ink dark:text-brand-glow font-mono-tabular mt-0.5">
             {stats.walletCount}
           </p>
         </div>
         <div className="p-3.5 sm:p-5 flex items-center justify-between gap-1.5 min-w-0">
           <div className="min-w-0">
             <p className="text-[11px] sm:text-xs text-zinc-500 dark:text-zinc-400">Active</p>
-            <p className="text-sm sm:text-xl font-bold text-emerald-500 font-mono-tabular mt-1 truncate">
+            <p className="text-sm sm:text-xl font-semibold text-emerald-500 font-mono-tabular mt-1 truncate">
               {selectedVoucherCode || 'None'}
             </p>
           </div>
@@ -220,7 +220,7 @@ export const UserVouchersView: React.FC<UserVouchersViewProps> = ({
                   key={tab.id}
                   type="button"
                   onClick={() => setStatusFilter(tab.id)}
-                  className={`px-3.5 min-h-[36px] rounded-full text-xs font-semibold whitespace-nowrap shrink-0 transition-all ${
+                  className={`px-3.5 min-h-9 rounded-full text-xs font-semibold whitespace-nowrap shrink-0 transition-colors ${
                     statusFilter === tab.id
                       ? 'bg-brand-solid text-white shadow-xs'
                       : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white'
@@ -238,9 +238,9 @@ export const UserVouchersView: React.FC<UserVouchersViewProps> = ({
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search voucher code or cafe..."
+              placeholder="Search voucher code"
               aria-label="Search vouchers"
-              className="w-full min-h-[42px] pl-10 pr-4 py-2 rounded-full bg-white dark:bg-[#11171B] border border-black/8 dark:border-white/10 text-xs text-zinc-900 dark:text-white placeholder:text-zinc-400 focus:outline-none focus:border-brand"
+              className="w-full min-h-10 pl-10 pr-4 py-2 rounded-full bg-white dark:bg-[#13181C] border border-black/8 dark:border-white/10 text-xs text-zinc-900 dark:text-white placeholder:text-zinc-400 focus:outline-none focus:border-brand"
             />
           </div>
         </div>
@@ -258,7 +258,7 @@ export const UserVouchersView: React.FC<UserVouchersViewProps> = ({
                 key={scope.id}
                 type="button"
                 onClick={() => setCafeFilter(scope.id)}
-                className={`min-h-[38px] px-4 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap shrink-0 transition-all ${
+                className={`min-h-10 px-4 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap shrink-0 transition-colors ${
                   active
                     ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900 shadow-xs'
                     : 'bg-white dark:bg-[#11171B] text-zinc-700 dark:text-zinc-300 border border-black/8 dark:border-white/10 hover:border-brand/40'
@@ -274,7 +274,7 @@ export const UserVouchersView: React.FC<UserVouchersViewProps> = ({
       {/* Voucher Tickets Grid */}
       <section>
         {filteredVouchers.length === 0 ? (
-          <div className="surface-card rounded-[24px] p-12 text-center space-y-2">
+          <div className="surface-card rounded-2xl p-12 text-center space-y-2">
             <p className="text-sm text-zinc-500">No vouchers match the selected filters.</p>
             <button
               type="button"
@@ -299,7 +299,7 @@ export const UserVouchersView: React.FC<UserVouchersViewProps> = ({
               return (
                 <article
                   key={voucher.id}
-                  className={`rounded-[24px] p-5 flex flex-col justify-between gap-4 transition-colors ${
+                  className={`rounded-2xl p-5 flex flex-col justify-between gap-4 transition-colors ${
                     isSelected
                       ? 'border border-brand bg-brand/8'
                       : 'surface-card'
@@ -311,7 +311,7 @@ export const UserVouchersView: React.FC<UserVouchersViewProps> = ({
                         <p className="text-xs font-mono-tabular font-semibold text-brand-ink dark:text-brand-glow tracking-wide">
                           {voucher.code}
                         </p>
-                        <p className="text-2xl font-bold tracking-tight text-zinc-900 dark:text-white mt-0.5 font-mono-tabular">
+                        <p className="text-2xl font-semibold tracking-tight text-zinc-900 dark:text-white mt-0.5 font-mono-tabular">
                           {formatDiscountHeadline(voucher)}
                         </p>
                       </div>
@@ -338,7 +338,7 @@ export const UserVouchersView: React.FC<UserVouchersViewProps> = ({
 
                   <div className="flex items-center gap-2.5 pt-2">
                     {voucher.used ? (
-                      <div className="w-full min-h-[44px] rounded-full bg-zinc-100 dark:bg-[#2C2C2E] text-zinc-500 text-xs font-semibold flex items-center justify-center gap-1.5">
+                      <div className="w-full min-h-11 rounded-full bg-zinc-100 dark:bg-[#2C2C2E] text-zinc-500 text-xs font-semibold flex items-center justify-center gap-1.5">
                         <CheckCircle2 className="w-4 h-4" />
                         <span>Redeemed</span>
                       </div>
@@ -347,27 +347,28 @@ export const UserVouchersView: React.FC<UserVouchersViewProps> = ({
                         type="button"
                         disabled={claimingId === voucher.id}
                         onClick={() => handleClaim(voucher)}
-                        className="w-full min-h-[44px] px-4 py-2.5 rounded-full bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 text-xs font-semibold hover:opacity-90 active:scale-95 transition-all"
+                        className="w-full min-h-11 px-4 py-2.5 rounded-full bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 text-xs font-semibold hover:opacity-90 active:scale-[0.98] transition-colors"
                       >
-                        {claimingId === voucher.id ? 'Claiming...' : t(lang, 'claimVoucher')}
+                        {claimingId === voucher.id ? 'Claiming' : t(lang, 'claimVoucher')}
                       </button>
                     ) : (
                       <>
                         <button
                           type="button"
                           onClick={() => onSelectVoucherCode(isSelected ? null : voucher.code)}
-                          className={`flex-1 min-h-[44px] px-4 py-2.5 rounded-full text-xs font-semibold active:scale-95 transition-all ${
+                          className={`flex-1 min-h-11 px-4 py-2.5 rounded-full text-xs font-semibold active:scale-[0.98] transition-colors inline-flex items-center justify-center gap-1.5 ${
                             isSelected
                               ? 'bg-emerald-600 text-white hover:bg-emerald-700'
                               : 'bg-zinc-100 dark:bg-[#2C2C2E] text-zinc-900 dark:text-white hover:bg-zinc-200 dark:hover:bg-white/15'
                           }`}
                         >
-                          {isSelected ? `${t(lang, 'appliedVoucher')} ✓` : t(lang, 'applyVoucher')}
+                          {isSelected && <Check className="w-3.5 h-3.5" />}
+                          <span>{isSelected ? t(lang, 'appliedVoucher') : t(lang, 'applyVoucher')}</span>
                         </button>
                         <button
                           type="button"
                           onClick={() => onUseVoucherInOrder(voucher)}
-                          className="min-h-[44px] px-4 py-2.5 rounded-full bg-brand-solid text-white text-xs font-semibold hover:bg-brand-hover active:scale-95 transition-all inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0"
+                          className="min-h-11 px-4 py-2.5 rounded-full bg-brand-solid text-white text-xs font-semibold hover:bg-brand-hover transition-colors inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0"
                         >
                           <span>Order Now</span>
                           <ArrowRight className="w-3.5 h-3.5" />

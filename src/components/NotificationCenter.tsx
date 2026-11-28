@@ -54,7 +54,7 @@ export const NotificationCenter: React.FC<NotificationCenterProps> = ({
         {activeToasts.map((toast) => (
           <div
             key={toast.id}
-            className="pointer-events-auto flex items-start gap-3 p-3.5 rounded-2xl liquid-glass-sheet transition-all duration-200"
+            className="pointer-events-auto flex items-start gap-3 p-3.5 rounded-2xl liquid-glass-sheet transition-opacity duration-200"
           >
             <div className="mt-0.5 p-2 rounded-xl bg-black/5 dark:bg-white/8">
               {getIcon(toast.kind)}
@@ -87,7 +87,7 @@ export const NotificationCenter: React.FC<NotificationCenterProps> = ({
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="w-full sm:max-w-md max-h-[88dvh] sm:max-h-full h-auto sm:h-full rounded-t-[28px] sm:rounded-none liquid-glass-sheet flex flex-col overflow-hidden"
+            className="w-full sm:max-w-md max-h-[88dvh] sm:max-h-full h-auto sm:h-full rounded-t-3xl sm:rounded-none liquid-glass-sheet flex flex-col overflow-hidden"
           >
             <div className="w-10 h-1 rounded-full bg-zinc-400/50 dark:bg-white/25 mx-auto mt-2.5 sm:hidden shrink-0" />
             <div className="flex items-center justify-between px-5 py-3.5 sm:py-4 border-b border-black/8 dark:border-white/10">
@@ -101,7 +101,7 @@ export const NotificationCenter: React.FC<NotificationCenterProps> = ({
                 <button
                   type="button"
                   onClick={onMarkAllRead}
-                  className="min-h-[40px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium text-zinc-600 dark:text-zinc-300 hover:bg-black/5 dark:hover:bg-white/8 whitespace-nowrap shrink-0"
+                  className="min-h-10 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium text-zinc-600 dark:text-zinc-300 hover:bg-black/5 dark:hover:bg-white/8 whitespace-nowrap shrink-0"
                 >
                   <CheckCheck className="w-3.5 h-3.5" />
                   Mark read
@@ -125,7 +125,7 @@ export const NotificationCenter: React.FC<NotificationCenterProps> = ({
                 <button
                   type="button"
                   onClick={requestPushPermission}
-                  className="min-h-[36px] px-3.5 py-1.5 rounded-full bg-brand-solid text-white text-xs font-semibold hover:bg-brand-hover whitespace-nowrap shrink-0"
+                  className="min-h-9 px-3.5 py-1.5 rounded-full bg-brand-solid text-white text-xs font-semibold hover:bg-brand-hover whitespace-nowrap shrink-0"
                 >
                   Enable
                 </button>

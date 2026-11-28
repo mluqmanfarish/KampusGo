@@ -78,7 +78,7 @@ export const CampusMap: React.FC<CampusMapProps> = React.memo(({
   const activeMode = googleMapsAvailable ? viewMode : 'diagram';
 
   return (
-    <div className="surface-card rounded-[24px] overflow-hidden">
+    <div className="surface-card rounded-2xl overflow-hidden">
       <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 border-b border-black/6 dark:border-white/8 bg-white/75 dark:bg-white/[0.02] backdrop-blur-sm">
         <div className="flex items-center gap-2 min-w-0">
           <Navigation className="w-4 h-4 text-brand dark:text-brand-glow shrink-0" />
@@ -108,11 +108,11 @@ export const CampusMap: React.FC<CampusMapProps> = React.memo(({
           )}
 
           {googleMapsAvailable && (
-            <div className="inline-flex p-0.5 rounded-full liquid-glass-pill">
+            <div className="inline-flex p-1 rounded-full liquid-glass-pill">
               <button
                 type="button"
                 onClick={() => setViewMode('diagram')}
-                className={`px-3 py-1 rounded-full text-[11px] font-semibold transition-all ${
+                className={`px-3 py-1 rounded-full text-[11px] font-semibold transition-colors ${
                   activeMode === 'diagram'
                     ? 'bg-zinc-900 text-white dark:bg-white dark:text-zinc-900 shadow-xs'
                     : 'text-zinc-600 dark:text-zinc-400'
@@ -123,7 +123,7 @@ export const CampusMap: React.FC<CampusMapProps> = React.memo(({
               <button
                 type="button"
                 onClick={() => setViewMode('google')}
-                className={`px-3 py-1 rounded-full text-[11px] font-semibold transition-all ${
+                className={`px-3 py-1 rounded-full text-[11px] font-semibold transition-colors ${
                   activeMode === 'google'
                     ? 'bg-zinc-900 text-white dark:bg-white dark:text-zinc-900 shadow-xs'
                     : 'text-zinc-600 dark:text-zinc-400'
@@ -141,7 +141,7 @@ export const CampusMap: React.FC<CampusMapProps> = React.memo(({
           <Suspense
             fallback={
               <div className={`${heightClass} flex items-center justify-center rounded-2xl bg-zinc-100 dark:bg-[#0F1116] text-xs text-zinc-500`}>
-                Loading Google Maps...
+                Loading Google Maps
               </div>
             }
           >
@@ -220,7 +220,7 @@ export const CampusMap: React.FC<CampusMapProps> = React.memo(({
           </g>
 
           {/* Academic & Campus Facility Building Footprints (matching CFS IIUM Gambang Map) */}
-          <g className="text-[9.5px] font-medium">
+          <g className="text-[10px] font-medium">
             {/* Abu Bakar As-Siddiq */}
             <rect
               x="165"
@@ -538,7 +538,7 @@ export const CampusMap: React.FC<CampusMapProps> = React.memo(({
                   <text
                     textAnchor="middle"
                     y="2.5"
-                    className="fill-zinc-900 dark:fill-zinc-100 text-[10.5px] font-semibold"
+                    className="fill-zinc-900 dark:fill-zinc-100 text-[11px] font-semibold"
                   >
                     {node.shortName}
                   </text>
@@ -597,7 +597,7 @@ export const CampusMap: React.FC<CampusMapProps> = React.memo(({
                 key={node.id}
                 type="button"
                 onClick={() => onSelectNode(node)}
-                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors whitespace-nowrap shrink-0 min-h-[36px] ${
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors whitespace-nowrap shrink-0 min-h-9 ${
                   active
                     ? 'bg-brand-solid text-white'
                     : 'bg-zinc-100 dark:bg-white/5 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-white/10'

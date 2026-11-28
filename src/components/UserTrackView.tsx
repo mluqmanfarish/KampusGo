@@ -103,7 +103,7 @@ export const UserTrackView: React.FC<UserTrackViewProps> = ({
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <p className="text-xs font-medium text-brand-ink dark:text-brand-glow">Location Tracking</p>
-          <h1 className="text-2xl md:text-3xl font-bold tracking-tight">
+          <h1 className="text-2xl md:text-3xl font-semibold tracking-tight">
             {t(lang, 'liveTracking')}
           </h1>
         </div>
@@ -115,7 +115,7 @@ export const UserTrackView: React.FC<UserTrackViewProps> = ({
               setSelectedType('order');
               if (orders[0]) setSelectedId(orders[0].id);
             }}
-            className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-semibold whitespace-nowrap shrink-0 transition-all ${
+            className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-semibold whitespace-nowrap shrink-0 transition-colors ${
               selectedType === 'order'
                 ? 'bg-white dark:bg-[#3A3A3C] text-zinc-900 dark:text-white shadow-xs'
                 : 'text-zinc-600 dark:text-zinc-400'
@@ -130,7 +130,7 @@ export const UserTrackView: React.FC<UserTrackViewProps> = ({
               setSelectedType('parcel');
               if (parcels[0]) setSelectedId(parcels[0].id);
             }}
-            className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-semibold whitespace-nowrap shrink-0 transition-all ${
+            className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-semibold whitespace-nowrap shrink-0 transition-colors ${
               selectedType === 'parcel'
                 ? 'bg-white dark:bg-[#3A3A3C] text-zinc-900 dark:text-white shadow-xs'
                 : 'text-zinc-600 dark:text-zinc-400'
@@ -143,13 +143,13 @@ export const UserTrackView: React.FC<UserTrackViewProps> = ({
       </div>
 
       <div className="space-y-6">
-        {/* 1. Apple Live Activity Tracking Card (Dual-theme Light/Dark) */}
+        {/* Live Activity Tracking Card */}
         {selectedType === 'order' && activeOrder && (
-          <div className="surface-card rounded-[26px] p-5 sm:p-6 space-y-5 sm:space-y-6">
+          <div className="surface-card rounded-2xl p-5 sm:p-6 space-y-5 sm:space-y-6">
             <div className="flex flex-wrap items-start justify-between gap-4">
               <div>
                 <p className="text-xs text-zinc-500 dark:text-zinc-400">Booking ID</p>
-                <h2 className="text-xl sm:text-2xl font-bold font-mono-tabular mt-0.5 text-zinc-900 dark:text-white">
+                <h2 className="text-xl sm:text-2xl font-semibold font-mono-tabular mt-0.5 text-zinc-900 dark:text-white">
                   #{activeOrder.id}
                 </h2>
               </div>
@@ -157,7 +157,7 @@ export const UserTrackView: React.FC<UserTrackViewProps> = ({
                 <button
                   type="button"
                   onClick={() => setActiveInvoice(buildOrderInvoice(activeOrder))}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-brand/12 text-brand-ink dark:text-brand-glow text-xs font-semibold hover:bg-brand/20 active:scale-95 transition-all"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-brand/12 text-brand-ink dark:text-brand-glow text-xs font-semibold hover:bg-brand/20 transition-colors"
                 >
                   <FileText className="w-3.5 h-3.5" />
                   <span>Invoice</span>
@@ -234,7 +234,7 @@ export const UserTrackView: React.FC<UserTrackViewProps> = ({
             {activeOrder.courierName && (
               <div className="pt-4 border-t border-black/8 dark:border-white/10 flex items-center justify-between gap-4">
                 <div className="flex items-center gap-3">
-                  <div className="w-11 h-11 rounded-full bg-brand/15 text-brand-ink dark:text-brand-glow flex items-center justify-center font-bold text-sm">
+                  <div className="w-11 h-11 rounded-full bg-brand/15 text-brand-ink dark:text-brand-glow flex items-center justify-center font-semibold text-sm">
                     {activeOrder.courierName
                       .split(' ')
                       .map((s) => s[0])
@@ -287,12 +287,12 @@ export const UserTrackView: React.FC<UserTrackViewProps> = ({
                     type="text"
                     value={chatInput}
                     onChange={(e) => setChatInput(e.target.value)}
-                    placeholder="Send dorm access note..."
-                    className="flex-1 min-h-[40px] px-3.5 py-2 rounded-full bg-white dark:bg-[#2C2C2E] border border-black/8 dark:border-white/10 text-xs text-zinc-900 dark:text-white focus:outline-none"
+                    placeholder="Send dorm access note"
+                    className="flex-1 min-h-10 px-3.5 py-2 rounded-full bg-white dark:bg-[#2C2C2E] border border-black/8 dark:border-white/10 text-xs text-zinc-900 dark:text-white focus:outline-none"
                   />
                   <button
                     type="submit"
-                    className="min-h-[40px] px-4 py-2 rounded-full bg-brand-solid text-white text-xs font-semibold inline-flex items-center gap-1 hover:bg-brand-hover"
+                    className="min-h-10 px-4 py-2 rounded-full bg-brand-solid text-white text-xs font-semibold inline-flex items-center gap-1 hover:bg-brand-hover"
                   >
                     <Send className="w-3.5 h-3.5" />
                     Send
@@ -307,7 +307,7 @@ export const UserTrackView: React.FC<UserTrackViewProps> = ({
                 className="rounded-2xl border border-amber-500/30 bg-amber-500/10 p-5 space-y-3"
               >
                 <div className="flex items-center justify-between">
-                  <h3 className="text-sm font-bold">{t(lang, 'rateCourier')}</h3>
+                  <h3 className="text-sm font-semibold">{t(lang, 'rateCourier')}</h3>
                   <span className="text-xs text-zinc-400">{activeOrder.courierName}</span>
                 </div>
                 <div className="flex items-center gap-2">
@@ -343,13 +343,13 @@ export const UserTrackView: React.FC<UserTrackViewProps> = ({
                     type="text"
                     value={comment}
                     onChange={(e) => setComment(e.target.value)}
-                    placeholder="Share feedback..."
-                    className="flex-1 min-h-[44px] px-4 py-2 rounded-full bg-[#2C2C2E] text-xs text-white"
+                    placeholder="Share feedback"
+                    className="flex-1 min-h-11 px-4 py-2 rounded-full bg-[#2C2C2E] text-xs text-white"
                   />
                   <button
                     type="submit"
                     disabled={submittingRating}
-                    className="min-h-[44px] px-5 py-2.5 rounded-full bg-brand-solid text-white text-xs font-semibold hover:bg-brand-hover whitespace-nowrap"
+                    className="min-h-11 px-5 py-2.5 rounded-full bg-brand-solid text-white text-xs font-semibold hover:bg-brand-hover whitespace-nowrap"
                   >
                     {t(lang, 'submitRating')}
                   </button>
@@ -370,14 +370,14 @@ export const UserTrackView: React.FC<UserTrackViewProps> = ({
         )}
 
         {selectedType === 'parcel' && activeParcel && (
-          <div className="rounded-[24px] bg-white dark:bg-[#1C1C1E] border border-black/6 dark:border-white/10 p-6 space-y-5">
+          <div className="surface-card rounded-2xl p-6 space-y-5">
             <div className="flex flex-wrap items-start justify-between gap-4">
               <div>
                 <p className="text-xs text-emerald-500 font-medium flex items-center gap-1">
                   <ShieldCheck className="w-3.5 h-3.5" />
                   Safe Sender Verified · {activeParcel.carrier}
                 </p>
-                <h2 className="text-xl font-bold font-mono-tabular mt-1">
+                <h2 className="text-xl font-semibold font-mono-tabular mt-1">
                   Order #{activeParcel.trackingCode}
                 </h2>
                 <p className="text-xs text-zinc-500 mt-0.5">
@@ -388,14 +388,14 @@ export const UserTrackView: React.FC<UserTrackViewProps> = ({
                 <button
                   type="button"
                   onClick={() => setActiveInvoice(buildParcelInvoice(activeParcel))}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-brand/12 text-brand-ink dark:text-brand-glow text-xs font-semibold hover:bg-brand/20 active:scale-95 transition-all"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-brand/12 text-brand-ink dark:text-brand-glow text-xs font-semibold hover:bg-brand/20 transition-colors"
                 >
                   <FileText className="w-3.5 h-3.5" />
                   <span>Invoice</span>
                 </button>
                 <div className="text-right">
                   <span className="text-xs text-zinc-500">Courier Bounty</span>
-                  <p className="text-lg font-bold text-brand-ink dark:text-brand-glow font-mono-tabular">
+                  <p className="text-lg font-semibold text-brand-ink dark:text-brand-glow font-mono-tabular">
                     RM {activeParcel.bounty.toFixed(2)}
                   </p>
                 </div>
@@ -473,7 +473,7 @@ export const UserTrackView: React.FC<UserTrackViewProps> = ({
           <h3 className="text-xs font-semibold text-zinc-500 dark:text-zinc-400">
             {selectedType === 'order' ? 'Order List' : 'Parcel List'}
           </h3>
-          <div className="surface-card rounded-[22px] divide-y divide-black/6 dark:divide-white/8 overflow-hidden">
+          <div className="surface-card rounded-2xl divide-y divide-black/6 dark:divide-white/8 overflow-hidden">
             {selectedType === 'order'
               ? orders.map((o) => {
                   const active = activeOrder?.id === o.id;
@@ -497,7 +497,7 @@ export const UserTrackView: React.FC<UserTrackViewProps> = ({
                         </p>
                       </div>
                       <div className="text-right shrink-0">
-                        <p className="text-xs font-mono-tabular font-bold text-zinc-900 dark:text-white">
+                        <p className="text-xs font-mono-tabular font-semibold text-zinc-900 dark:text-white">
                           RM {o.total.toFixed(2)}
                         </p>
                         <p className="text-[11px] text-brand-ink dark:text-brand-glow font-medium mt-0.5">

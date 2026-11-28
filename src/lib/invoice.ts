@@ -1,4 +1,5 @@
 import QRCode from 'qrcode';
+import { jsPDF } from 'jspdf';
 import type { Cafe, FoodOrder, ParcelJob, WalletTransaction } from '../types';
 
 export interface InvoiceLineItem {
@@ -194,14 +195,30 @@ function loadImg(src: string): Promise<HTMLImageElement | null> {
   });
 }
 
-export async function downloadInvoicePng(invoice: InvoiceData): Promise<void> {
-  const width = 1200;
-  const height = 1697; // A4 aspect ratio
+async function renderInvoiceCanvas(invoice: InvoiceData): Promise<HTMLCanvasElement> {
+  const logicalWidth = 1200;
+  const logicalHeight = 1697; // A4 aspect ratio
+  const scale = 1.5; // 1800 x 2545 high-DPI crisp A4 output
   const canvas = document.createElement('canvas');
-  canvas.width = width;
-  canvas.height = height;
+  canvas.width = Math.round(logicalWidth * scale);
+  canvas.height = Math.round(logicalHeight * scale);
   const ctx = canvas.getContext('2d');
-  if (!ctx) return;
+  if (!ctx) {
+    throw new Error('Unable to initialize canvas graphics context.');
+  }
+
+  ctx.scale(scale, scale);
+  const width = logicalWidth;
+  const height = logicalHeight;
+
+  // Wait for Inter font if available so canvas typography matches preview
+  if (typeof document !== 'undefined' && 'fonts' in document) {
+    try {
+      await document.fonts.ready;
+    } catch {
+      // Ignore font readiness errors
+    }
+  }
 
   // White A4 backdrop
   ctx.fillStyle = '#FFFFFF';
@@ -402,8 +419,46 @@ export async function downloadInvoicePng(invoice: InvoiceData): Promise<void> {
     ctx.fillText('Garden of Knowledge and Virtue', width - 380, 1578);
   }
 
+  return canvas;
+}
+
+function triggerBlobDownload(blob: Blob, filename: string): void {
+  const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
-  link.download = `KampusGo-Invoice-${invoice.transactionId}.png`;
+  link.href = url;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+}
+
+export async function downloadInvoicePng(invoice: InvoiceData): Promise<void> {
+  const canvas = await renderInvoiceCanvas(invoice);
+  const filename = `KampusGo-Invoice-${invoice.transactionId}.png`;
+  const blob = await new Promise<Blob | null>((resolve) =>
+    canvas.toBlob((b) => resolve(b), 'image/png')
+  );
+  if (blob) {
+    triggerBlobDownload(blob, filename);
+    return;
+  }
+  const link = document.createElement('a');
+  link.download = filename;
   link.href = canvas.toDataURL('image/png');
   link.click();
+}
+
+export async function downloadInvoicePdf(invoice: InvoiceData): Promise<void> {
+  const canvas = await renderInvoiceCanvas(invoice);
+  const imgData = canvas.toDataURL('image/png');
+  const pdf = new jsPDF({
+    orientation: 'portrait',
+    unit: 'mm',
+    format: 'a4',
+    compress: true,
+  });
+  pdf.addImage(imgData, 'PNG', 0, 0, 210, 297, undefined, 'FAST');
+  const pdfBlob = pdf.output('blob');
+  triggerBlobDownload(pdfBlob, `KampusGo-Invoice-${invoice.transactionId}.pdf`);
 }

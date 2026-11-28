@@ -170,7 +170,7 @@ export const DeviceAuthSettingsModal: React.FC<DeviceAuthSettingsModalProps> = (
         aria-modal="true"
         aria-labelledby="device-auth-settings-title"
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-lg rounded-t-[28px] sm:rounded-[28px] liquid-glass-sheet p-5 sm:p-6 pb-safe max-h-[90dvh] overflow-y-auto space-y-5"
+        className="w-full max-w-lg rounded-t-3xl sm:rounded-3xl liquid-glass-sheet p-5 sm:p-6 pb-safe max-h-[90dvh] overflow-y-auto space-y-5"
       >
         <div className="w-10 h-1 rounded-full bg-zinc-400/50 dark:bg-white/25 mx-auto sm:hidden" />
 
@@ -188,7 +188,7 @@ export const DeviceAuthSettingsModal: React.FC<DeviceAuthSettingsModalProps> = (
             <div>
               <h2
                 id="device-auth-settings-title"
-                className="text-base sm:text-lg font-bold text-zinc-900 dark:text-white"
+                className="text-base sm:text-lg font-semibold text-zinc-900 dark:text-white"
               >
                 Device Auth &amp; Biometrics
               </h2>
@@ -208,7 +208,7 @@ export const DeviceAuthSettingsModal: React.FC<DeviceAuthSettingsModalProps> = (
         </div>
 
         {/* Status Card */}
-        <div className="rounded-[20px] border border-black/8 dark:border-white/10 bg-zinc-50 dark:bg-[#2C2C2E]/65 p-4 space-y-3">
+        <div className="rounded-2xl border border-black/8 dark:border-white/10 bg-zinc-50 dark:bg-[#2C2C2E]/65 p-4 space-y-3">
           <div className="flex items-center justify-between gap-2">
             <span className="text-xs font-semibold text-zinc-700 dark:text-zinc-200 flex items-center gap-1.5">
               {state.biometricEnrolled ? (
@@ -243,16 +243,16 @@ export const DeviceAuthSettingsModal: React.FC<DeviceAuthSettingsModalProps> = (
                   type="button"
                   disabled={busy}
                   onClick={handleEnrollBiometric}
-                  className="flex-1 min-w-[180px] min-h-[44px] px-4 py-2.5 rounded-full bg-brand-solid text-white text-xs font-semibold hover:bg-brand-hover disabled:opacity-50 inline-flex items-center justify-center gap-2 active:scale-[0.98] transition-all"
+                  className="flex-1 min-w-[180px] min-h-11 px-4 py-2.5 rounded-full bg-brand-solid text-white text-xs font-semibold hover:bg-brand-hover disabled:opacity-50 inline-flex items-center justify-center gap-2 transition-colors"
                 >
                   <BiometricIcon className="w-4 h-4" />
-                  <span>{busy ? 'Waiting for Device...' : `Enable ${state.deviceLabel}`}</span>
+                  <span>{busy ? 'Waiting for Device' : `Enable ${state.deviceLabel}`}</span>
                 </button>
                 {!state.enabled && (
                   <button
                     type="button"
                     onClick={handleEnablePinOnly}
-                    className="min-h-[44px] px-4 py-2.5 rounded-full bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 text-xs font-semibold hover:opacity-90 inline-flex items-center justify-center gap-1.5"
+                    className="min-h-11 px-4 py-2.5 rounded-full bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 text-xs font-semibold hover:opacity-90 inline-flex items-center justify-center gap-1.5"
                   >
                     <KeyRound className="w-3.5 h-3.5" />
                     <span>Use PIN Only</span>
@@ -265,15 +265,15 @@ export const DeviceAuthSettingsModal: React.FC<DeviceAuthSettingsModalProps> = (
                   type="button"
                   disabled={busy}
                   onClick={handleTestBiometric}
-                  className="flex-1 min-h-[44px] px-4 py-2.5 rounded-full bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700 disabled:opacity-50 inline-flex items-center justify-center gap-2"
+                  className="flex-1 min-h-11 px-4 py-2.5 rounded-full bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700 disabled:opacity-50 inline-flex items-center justify-center gap-2"
                 >
                   <BiometricIcon className="w-4 h-4" />
-                  <span>{busy ? 'Verifying...' : `Test ${state.deviceLabel}`}</span>
+                  <span>{busy ? 'Verifying' : `Test ${state.deviceLabel}`}</span>
                 </button>
                 <button
                   type="button"
                   onClick={handleRemoveBiometric}
-                  className="min-h-[44px] px-4 py-2.5 rounded-full border border-rose-500/35 text-rose-500 text-xs font-semibold hover:bg-rose-500/10 inline-flex items-center justify-center gap-1.5"
+                  className="min-h-11 px-4 py-2.5 rounded-full border border-rose-500/35 text-rose-500 text-xs font-semibold hover:bg-rose-500/10 inline-flex items-center justify-center gap-1.5"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
                   <span>Disable</span>
@@ -338,7 +338,7 @@ export const DeviceAuthSettingsModal: React.FC<DeviceAuthSettingsModalProps> = (
                   key={item.key}
                   type="button"
                   onClick={() => toggleRule(item.key)}
-                  className="w-full min-h-[54px] px-4 py-3 flex items-center justify-between gap-3 text-left hover:bg-black/[0.02] dark:hover:bg-white/[0.03] transition-colors"
+                  className="w-full min-h-14 px-4 py-3 flex items-center justify-between gap-3 text-left hover:bg-black/[0.02] dark:hover:bg-white/[0.03] transition-colors"
                 >
                   <div className="min-w-0">
                     <p className="text-xs sm:text-sm font-semibold text-zinc-900 dark:text-white">
@@ -348,7 +348,7 @@ export const DeviceAuthSettingsModal: React.FC<DeviceAuthSettingsModalProps> = (
                   </div>
                   <span
                     aria-hidden="true"
-                    className={`w-11 h-6 rounded-full p-0.5 transition-colors shrink-0 flex items-center ${
+                    className={`w-11 h-6 rounded-full p-1 transition-colors shrink-0 flex items-center ${
                       on ? 'bg-emerald-500 justify-end' : 'bg-zinc-300 dark:bg-zinc-600 justify-start'
                     }`}
                   >
@@ -382,11 +382,11 @@ export const DeviceAuthSettingsModal: React.FC<DeviceAuthSettingsModalProps> = (
               onChange={(e) => setPinDraft(e.target.value.replace(/\D/g, '').slice(0, 4))}
               placeholder="4 digits"
               aria-label="4-digit fallback device PIN"
-              className="w-28 min-h-[42px] px-3.5 rounded-full bg-zinc-100 dark:bg-[#2C2C2E] text-center text-sm font-mono-tabular tracking-[0.25em]"
+              className="w-28 min-h-10 px-3.5 rounded-full bg-zinc-100 dark:bg-[#2C2C2E] text-center text-sm font-mono-tabular tracking-[0.25em]"
             />
             <button
               type="submit"
-              className="min-h-[42px] px-4 rounded-full bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 text-xs font-semibold hover:opacity-90"
+              className="min-h-10 px-4 rounded-full bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 text-xs font-semibold hover:opacity-90"
             >
               Update PIN
             </button>
@@ -403,7 +403,7 @@ export const DeviceAuthSettingsModal: React.FC<DeviceAuthSettingsModalProps> = (
               onClose();
               onLockNow();
             }}
-            className="min-h-[44px] px-4 py-2.5 rounded-full bg-zinc-100 dark:bg-[#2C2C2E] text-xs font-semibold text-zinc-800 dark:text-zinc-100 hover:bg-zinc-200 dark:hover:bg-white/15 inline-flex items-center gap-1.5"
+            className="min-h-11 px-4 py-2.5 rounded-full bg-zinc-100 dark:bg-[#2C2C2E] text-xs font-semibold text-zinc-800 dark:text-zinc-100 hover:bg-zinc-200 dark:hover:bg-white/15 inline-flex items-center gap-1.5"
           >
             <Lock className="w-3.5 h-3.5" />
             <span>Lock App Now</span>
@@ -412,7 +412,7 @@ export const DeviceAuthSettingsModal: React.FC<DeviceAuthSettingsModalProps> = (
           <button
             type="button"
             onClick={onClose}
-            className="min-h-[44px] px-6 py-2.5 rounded-full bg-brand-solid text-white text-xs font-semibold hover:bg-brand-hover"
+            className="min-h-11 px-6 py-2.5 rounded-full bg-brand-solid text-white text-xs font-semibold hover:bg-brand-hover"
           >
             Done
           </button>
@@ -492,7 +492,7 @@ export const DeviceAuthChallengeModal: React.FC<DeviceAuthChallengeModalProps> =
         aria-modal="true"
         aria-labelledby="device-auth-challenge-title"
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-sm rounded-t-[28px] sm:rounded-[28px] liquid-glass-sheet p-5 sm:p-6 pb-safe space-y-4"
+        className="w-full max-w-sm rounded-t-3xl sm:rounded-3xl liquid-glass-sheet p-5 sm:p-6 pb-safe space-y-4"
       >
         <div className="w-10 h-1 rounded-full bg-zinc-400/50 dark:bg-white/25 mx-auto sm:hidden" />
 
@@ -504,7 +504,7 @@ export const DeviceAuthChallengeModal: React.FC<DeviceAuthChallengeModalProps> =
             <div>
               <h2
                 id="device-auth-challenge-title"
-                className="text-sm sm:text-base font-bold text-zinc-900 dark:text-white"
+                className="text-sm sm:text-base font-semibold text-zinc-900 dark:text-white"
               >
                 Verify Identity
               </h2>
@@ -526,11 +526,11 @@ export const DeviceAuthChallengeModal: React.FC<DeviceAuthChallengeModalProps> =
             type="button"
             disabled={verifying}
             onClick={runBiometric}
-            className="w-full min-h-[48px] px-4 py-3 rounded-full bg-brand-solid text-white text-sm font-semibold hover:bg-brand-hover disabled:opacity-60 inline-flex items-center justify-center gap-2 active:scale-[0.98] transition-all"
+            className="w-full min-h-12 px-4 py-3 rounded-full bg-brand-solid text-white text-sm font-semibold hover:bg-brand-hover disabled:opacity-60 inline-flex items-center justify-center gap-2 transition-colors"
           >
             <BiometricIcon className="w-5 h-5" />
             <span>
-              {verifying ? `Checking ${state.deviceLabel}...` : `Use ${state.deviceLabel}`}
+              {verifying ? `Checking ${state.deviceLabel}` : `Use ${state.deviceLabel}`}
             </span>
           </button>
         )}
@@ -558,11 +558,11 @@ export const DeviceAuthChallengeModal: React.FC<DeviceAuthChallengeModalProps> =
               }}
               placeholder="••••"
               aria-label="Device PIN"
-              className="flex-1 min-h-[44px] px-4 rounded-full bg-zinc-100 dark:bg-[#2C2C2E] text-center text-base font-mono-tabular tracking-[0.35em]"
+              className="flex-1 min-h-11 px-4 rounded-full bg-zinc-100 dark:bg-[#2C2C2E] text-center text-base font-mono-tabular tracking-[0.35em]"
             />
             <button
               type="submit"
-              className="min-h-[44px] px-5 rounded-full bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 text-xs font-semibold hover:opacity-90 shrink-0"
+              className="min-h-11 px-5 rounded-full bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 text-xs font-semibold hover:opacity-90 shrink-0"
             >
               Verify PIN
             </button>
@@ -622,14 +622,14 @@ export const DeviceLockOverlay: React.FC<DeviceLockOverlayProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-[60] ambient-stage bg-[#F3F7F8]/96 dark:bg-[#080C0E]/96 backdrop-blur-xl flex items-center justify-center p-4">
-      <div className="w-full max-w-sm rounded-[28px] liquid-glass-sheet p-6 sm:p-7 space-y-5 text-center">
+    <div className="fixed inset-0 z-[60] bg-[#F5F7FA]/96 dark:bg-[#0D1114]/96 backdrop-blur-xl flex items-center justify-center p-4">
+      <div className="w-full max-w-sm rounded-3xl liquid-glass-sheet p-6 sm:p-7 space-y-5 text-center">
         <div className="flex flex-col items-center gap-2.5">
-          <KampusGoAppIcon className="w-14 h-14 rounded-[16px] shadow-md shadow-brand/25" />
+          <KampusGoAppIcon className="w-14 h-14 rounded-2xl shadow-sm" />
         </div>
 
         <div>
-          <h2 className="text-xl font-bold text-slate-900 dark:text-white">KampusGo Locked</h2>
+          <h2 className="text-xl font-semibold text-slate-900 dark:text-white">KampusGo Locked</h2>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
             Verify with {state.biometricEnrolled ? state.deviceLabel : 'your 4-digit Device PIN'} to
             continue.
@@ -641,10 +641,10 @@ export const DeviceLockOverlay: React.FC<DeviceLockOverlayProps> = ({
             type="button"
             disabled={busy}
             onClick={handleBiometricUnlock}
-            className="w-full min-h-[48px] px-5 py-3 rounded-full bg-brand-solid text-white text-sm font-semibold hover:bg-brand-hover disabled:opacity-60 inline-flex items-center justify-center gap-2 active:scale-[0.98] transition-all"
+            className="w-full min-h-12 px-5 py-3 rounded-full bg-brand-solid text-white text-sm font-semibold hover:bg-brand-hover disabled:opacity-60 inline-flex items-center justify-center gap-2 transition-colors"
           >
             <BiometricIcon className="w-4 h-4" />
-            <span>{busy ? 'Checking Biometric...' : `Unlock with ${state.deviceLabel}`}</span>
+            <span>{busy ? 'Checking Biometric' : `Unlock with ${state.deviceLabel}`}</span>
           </button>
         )}
 
@@ -667,11 +667,11 @@ export const DeviceLockOverlay: React.FC<DeviceLockOverlayProps> = ({
             }}
             placeholder="Enter 4-digit PIN"
             aria-label="Unlock with 4-digit Device PIN"
-            className="w-full min-h-[46px] px-4 rounded-full bg-zinc-100 dark:bg-[#2C2C2E] text-center text-base font-mono-tabular tracking-[0.3em]"
+            className="w-full min-h-11 px-4 rounded-full bg-zinc-100 dark:bg-[#2C2C2E] text-center text-base font-mono-tabular tracking-[0.3em]"
           />
           <button
             type="submit"
-            className="w-full min-h-[44px] px-5 py-2.5 rounded-full bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 text-xs font-semibold hover:opacity-90"
+            className="w-full min-h-11 px-5 py-2.5 rounded-full bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 text-xs font-semibold hover:opacity-90"
           >
             Unlock with PIN
           </button>

@@ -73,8 +73,8 @@ const MenuDishCard: React.FC<MenuDishCardProps> = memo(
     const outOfStock = !item.available || item.stock <= 0;
 
     return (
-      <article className="card-perf surface-card rounded-[20px] sm:rounded-[24px] overflow-hidden flex flex-row sm:flex-col items-center sm:items-stretch justify-between gap-3 sm:gap-0 p-3 sm:p-0 transition-all duration-150 sm:hover:-translate-y-0.5 sm:hover:shadow-md">
-        <div className="relative w-22 h-22 sm:w-full sm:aspect-[4/3] rounded-2xl sm:rounded-none bg-zinc-200 dark:bg-zinc-800 overflow-hidden shrink-0">
+      <article className="card-perf surface-card rounded-2xl overflow-hidden flex flex-row sm:flex-col items-center sm:items-stretch justify-between gap-3 sm:gap-0 p-3 sm:p-0 transition-colors duration-150 hover:border-slate-300 dark:hover:border-white/20">
+        <div className="relative w-24 h-24 sm:w-full sm:aspect-[4/3] rounded-xl sm:rounded-none bg-zinc-200 dark:bg-zinc-800 overflow-hidden shrink-0">
           <img
             src={IMAGE_MAP[item.imageKey]}
             alt={item.name}
@@ -111,7 +111,7 @@ const MenuDishCard: React.FC<MenuDishCardProps> = memo(
 
           <div className="mt-2 sm:mt-4 sm:pt-3 sm:border-t sm:border-black/5 sm:dark:border-white/6 flex items-center justify-between gap-2">
             <div>
-              <span className="text-sm sm:text-base font-bold text-zinc-900 dark:text-white font-mono-tabular">
+              <span className="text-sm sm:text-base font-semibold text-zinc-900 dark:text-white font-mono-tabular">
                 RM {item.price.toFixed(2)}
               </span>
               <span className="hidden sm:block text-[11px] text-zinc-500 dark:text-zinc-400 font-mono-tabular">
@@ -526,7 +526,7 @@ export const UserEatView: React.FC<UserEatViewProps> = ({
                     setAutoDetectMap(true);
                     setShowGoogleMapVisual(true);
                   }}
-                  className="liquid-glass-pill inline-flex items-center gap-1 min-h-[34px] px-3 py-1 rounded-full text-[11px] font-semibold text-brand-ink dark:text-brand-glow hover:bg-brand/10 active:scale-95 transition-all"
+                  className="liquid-glass-pill inline-flex items-center gap-1 min-h-9 px-3 py-1 rounded-full text-[11px] font-semibold text-brand-ink dark:text-brand-glow hover:bg-brand/10 transition-colors"
                 >
                   <Crosshair className="w-3 h-3" />
                   <span>GPS</span>
@@ -538,7 +538,7 @@ export const UserEatView: React.FC<UserEatViewProps> = ({
                   if (!showGoogleMapVisual) setAutoDetectMap(false);
                   setShowGoogleMapVisual((v) => !v);
                 }}
-                className="liquid-glass-pill inline-flex items-center gap-1 min-h-[34px] px-3 py-1 rounded-full text-[11px] font-semibold text-zinc-700 dark:text-zinc-200 active:scale-95 transition-all"
+                className="liquid-glass-pill inline-flex items-center gap-1 min-h-9 px-3 py-1 rounded-full text-[11px] font-semibold text-zinc-700 dark:text-zinc-200 transition-colors"
               >
                 <span>{showGoogleMapVisual ? 'Hide Map' : 'Map'}</span>
                 {showGoogleMapVisual ? (
@@ -552,8 +552,8 @@ export const UserEatView: React.FC<UserEatViewProps> = ({
         </div>
 
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-5">
-          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-zinc-900 dark:text-white">
-            Hungry? <span className="font-normal text-zinc-500 dark:text-zinc-400">Order &amp; Eat.</span>
+          <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-zinc-900 dark:text-white">
+            Campus Kitchens <span className="font-normal text-zinc-500 dark:text-zinc-400">at CFS IIUM Gambang</span>
           </h1>
 
           <div className="relative w-full sm:w-80 lg:w-96">
@@ -583,7 +583,7 @@ export const UserEatView: React.FC<UserEatViewProps> = ({
           <Suspense
             fallback={
               <div className="h-[240px] sm:h-[300px] rounded-2xl bg-zinc-100 dark:bg-[#14161B] flex items-center justify-center text-xs text-zinc-500">
-                Loading Google Maps...
+                Loading Google Maps
               </div>
             }
           >
@@ -625,7 +625,7 @@ export const UserEatView: React.FC<UserEatViewProps> = ({
                   onSelectCafeId(active ? 'all' : cafe.id);
                   setSelectedCategory('All');
                 }}
-                className={`w-[205px] sm:w-auto shrink-0 snap-start text-left rounded-[20px] p-3 transition-all flex items-center gap-3 active:scale-[0.98] ${
+                className={`w-[208px] sm:w-auto shrink-0 snap-start text-left rounded-2xl p-3 transition-colors flex items-center gap-3 active:scale-[0.98] ${
                   active
                     ? 'border border-brand bg-brand/10'
                     : 'surface-card hover:border-zinc-300 dark:hover:border-white/20'
@@ -661,7 +661,7 @@ export const UserEatView: React.FC<UserEatViewProps> = ({
       {/* Compact Chef's Pick + Sleek Promo Strip */}
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-stretch">
         {featuredDish && (
-          <div className="lg:col-span-7 relative rounded-[22px] overflow-hidden border border-black/8 dark:border-white/10 min-h-[148px] sm:min-h-[168px] flex items-end justify-between p-4 sm:p-5 bg-zinc-900 text-white">
+          <div className="lg:col-span-7 relative rounded-2xl overflow-hidden border border-black/8 dark:border-white/10 min-h-40 sm:min-h-44 flex items-end justify-between p-4 sm:p-5 bg-zinc-900 text-white">
             <img
               src={IMAGE_MAP[featuredDish.imageKey]}
               alt={featuredDish.name}
@@ -672,8 +672,8 @@ export const UserEatView: React.FC<UserEatViewProps> = ({
             <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/45 to-black/25" />
 
             <div className="relative z-10 min-w-0 pr-3">
-              <p className="text-[11px] font-medium text-brand-glow">Chef’s Pick</p>
-              <h2 className="text-lg sm:text-xl font-bold mt-0.5 leading-snug truncate">
+              <p className="text-xs font-medium text-brand-glow">Chef’s Pick</p>
+              <h2 className="text-lg sm:text-xl font-semibold mt-0.5 leading-snug truncate">
                 {featuredDish.name}
               </h2>
               <p className="text-xs text-zinc-200 font-mono-tabular mt-0.5">
@@ -685,7 +685,7 @@ export const UserEatView: React.FC<UserEatViewProps> = ({
               type="button"
               onClick={() => onUpdateCart(featuredDish.id, 1)}
               aria-label={`Quick add ${featuredDish.name}`}
-              className="relative z-10 w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-white/95 text-slate-900 flex items-center justify-center hover:bg-white active:scale-95 transition-all shrink-0 shadow-md"
+              className="relative z-10 w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-white/95 text-slate-900 flex items-center justify-center hover:bg-white active:scale-[0.98] transition-colors shrink-0"
             >
               <Plus className="w-5 h-5" />
             </button>
@@ -696,10 +696,10 @@ export const UserEatView: React.FC<UserEatViewProps> = ({
           <button
             type="button"
             onClick={onOpenVouchersPage}
-            className="lg:col-span-5 surface-card rounded-[22px] p-4 sm:p-5 flex items-center justify-between gap-3.5 text-left hover:border-brand/40 active:scale-[0.99] transition-all"
+            className="lg:col-span-5 surface-card rounded-2xl p-4 sm:p-5 flex items-center justify-between gap-3.5 text-left hover:border-brand/40 active:scale-[0.99] transition-colors"
           >
             <div className="flex items-center gap-3.5 min-w-0">
-              <div className="w-11 h-11 rounded-2xl bg-brand/12 text-brand dark:text-brand-glow flex items-center justify-center shrink-0">
+              <div className="w-11 h-11 rounded-xl bg-brand/12 text-brand dark:text-brand-glow flex items-center justify-center shrink-0">
                 <Ticket className="w-5 h-5" />
               </div>
               <div className="min-w-0">
@@ -725,7 +725,7 @@ export const UserEatView: React.FC<UserEatViewProps> = ({
 
       {/* Official Menu Posters Strip when RBSB or CAFE BIRUNI is selected */}
       {activeCafe?.menuBoards && activeCafe.menuBoards.length > 0 && (
-        <section className="surface-card rounded-[22px] p-4 space-y-2.5">
+        <section className="surface-card rounded-2xl p-4 space-y-2.5">
           <div className="flex items-center justify-between gap-3">
             <h2 className="text-xs sm:text-sm font-semibold text-zinc-900 dark:text-white truncate">
               {activeCafe.name} Official Menu Boards
@@ -768,7 +768,7 @@ export const UserEatView: React.FC<UserEatViewProps> = ({
                 key={cat.id}
                 type="button"
                 onClick={() => setSelectedCategory(cat.id)}
-                className={`px-4 py-2 rounded-full text-xs font-semibold transition-all whitespace-nowrap shrink-0 min-h-[38px] active:scale-95 ${
+                className={`px-4 py-2 rounded-full text-xs font-semibold transition-colors whitespace-nowrap shrink-0 min-h-10 ${
                   active
                     ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900 shadow-xs'
                     : 'bg-white dark:bg-[#11171B] text-zinc-600 dark:text-zinc-300 border border-black/8 dark:border-white/10 hover:border-brand/40'
@@ -787,7 +787,7 @@ export const UserEatView: React.FC<UserEatViewProps> = ({
       {/* Menu Dishes (Compact Mobile List -> Multi-Column Desktop Grid) */}
       <section className="space-y-4">
         {filteredItems.length === 0 ? (
-          <div className="surface-card rounded-[22px] p-10 text-center space-y-2">
+          <div className="surface-card rounded-2xl p-10 text-center space-y-2">
             <p className="text-sm text-zinc-500">
               No dishes match your filter. Try clearing search or selecting another cafe.
             </p>
@@ -830,7 +830,7 @@ export const UserEatView: React.FC<UserEatViewProps> = ({
                 <button
                   type="button"
                   onClick={() => setVisibleCount((prev) => prev + DISH_PAGE_SIZE)}
-                  className="min-h-[44px] px-6 py-2.5 rounded-full bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 text-xs sm:text-sm font-semibold hover:opacity-90 active:scale-95 transition-all"
+                  className="min-h-11 px-6 py-2.5 rounded-full bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 text-xs sm:text-sm font-semibold hover:opacity-90 transition-opacity"
                 >
                   Show {Math.min(DISH_PAGE_SIZE, filteredItems.length - visibleDishes.length)} More (
                   {visibleDishes.length} / {filteredItems.length})
@@ -838,7 +838,7 @@ export const UserEatView: React.FC<UserEatViewProps> = ({
                 <button
                   type="button"
                   onClick={() => setVisibleCount(filteredItems.length)}
-                  className="min-h-[44px] px-5 py-2.5 rounded-full bg-white dark:bg-[#11171B] border border-black/8 dark:border-white/10 text-xs sm:text-sm font-semibold text-zinc-700 dark:text-zinc-200 hover:border-brand active:scale-95 transition-all"
+                  className="min-h-11 px-5 py-2.5 rounded-full bg-white dark:bg-[#11171B] border border-black/8 dark:border-white/10 text-xs sm:text-sm font-semibold text-zinc-700 dark:text-zinc-200 hover:border-brand transition-colors"
                 >
                   Show All ({filteredItems.length})
                 </button>
@@ -859,13 +859,13 @@ export const UserEatView: React.FC<UserEatViewProps> = ({
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="w-full sm:max-w-lg max-h-[92dvh] sm:max-h-full h-auto sm:h-full rounded-t-[28px] sm:rounded-none liquid-glass-sheet flex flex-col overflow-hidden"
+            className="w-full sm:max-w-lg max-h-[92dvh] sm:max-h-full h-auto sm:h-full rounded-t-3xl sm:rounded-none liquid-glass-sheet flex flex-col overflow-hidden"
           >
             <div className="w-10 h-1 rounded-full bg-zinc-400/50 dark:bg-white/25 mx-auto mt-2.5 sm:hidden shrink-0" />
             <div className="flex items-center justify-between px-5 sm:px-6 py-3.5 sm:py-4 border-b border-black/8 dark:border-white/10 shrink-0">
               <div className="flex items-center gap-2.5">
                 <ShoppingBag className="w-5 h-5 text-brand dark:text-brand-glow" />
-                <h2 className="text-base sm:text-lg font-bold text-zinc-900 dark:text-white">
+                <h2 className="text-base sm:text-lg font-semibold text-zinc-900 dark:text-white">
                   {orderSuccess ? 'Order Confirmed' : 'Order confirmation'}
                 </h2>
               </div>
@@ -884,10 +884,10 @@ export const UserEatView: React.FC<UserEatViewProps> = ({
 
             {orderSuccess ? (
               <div className="p-6 flex-1 overflow-y-auto space-y-6">
-                <div className="rounded-[20px] border border-emerald-500/30 bg-emerald-500/10 p-5 flex items-start gap-3">
+                <div className="rounded-2xl border border-emerald-500/30 bg-emerald-500/10 p-5 flex items-start gap-3">
                   <CheckCircle2 className="w-6 h-6 text-emerald-500 shrink-0 mt-0.5" />
                   <div>
-                    <h3 className="text-base font-bold">
+                    <h3 className="text-base font-semibold">
                       Order #{orderSuccess.id} Sent to {orderSuccess.cafeName}
                     </h3>
                     <p className="text-xs text-zinc-600 dark:text-zinc-300 mt-1">
@@ -907,7 +907,7 @@ export const UserEatView: React.FC<UserEatViewProps> = ({
                   <button
                     type="button"
                     onClick={() => setActiveInvoice(buildOrderInvoice(orderSuccess))}
-                    className="flex-1 min-h-[46px] py-3 rounded-full border border-brand/35 bg-brand/10 text-brand-ink dark:text-brand-glow text-sm font-semibold hover:bg-brand/15 inline-flex items-center justify-center gap-1.5"
+                    className="flex-1 min-h-11 py-3 rounded-full border border-brand/35 bg-brand/10 text-brand-ink dark:text-brand-glow text-sm font-semibold hover:bg-brand/15 inline-flex items-center justify-center gap-1.5"
                   >
                     <FileText className="w-4 h-4" />
                     <span>View Invoice</span>
@@ -918,7 +918,7 @@ export const UserEatView: React.FC<UserEatViewProps> = ({
                       setOrderSuccess(null);
                       onSetCartOpen(false);
                     }}
-                    className="flex-1 min-h-[46px] py-3 rounded-full bg-brand-solid text-white text-sm font-semibold hover:bg-brand-hover"
+                    className="flex-1 min-h-11 py-3 rounded-full bg-brand-solid text-white text-sm font-semibold hover:bg-brand-hover"
                   >
                     Done
                   </button>
@@ -937,7 +937,7 @@ export const UserEatView: React.FC<UserEatViewProps> = ({
                 <div className="space-y-3">
                   <div className="flex items-center justify-between text-xs text-zinc-500">
                     <span>From {cartCafe?.name}</span>
-                    <button type="button" onClick={onClearCart} className="text-red-500 min-h-[36px] px-2">
+                    <button type="button" onClick={onClearCart} className="text-red-500 min-h-9 px-2">
                       Clear
                     </button>
                   </div>
@@ -1024,7 +1024,7 @@ export const UserEatView: React.FC<UserEatViewProps> = ({
                         aria-label="CFS IIUM Mahallah Accommodation"
                         value={dropoffNodeId}
                         onChange={(e) => setDropoffNodeId(e.target.value)}
-                        className="min-h-[44px] px-3.5 py-2.5 rounded-2xl bg-zinc-100 dark:bg-[#2C2C2E] text-sm"
+                        className="min-h-11 px-3.5 py-2.5 rounded-2xl bg-zinc-100 dark:bg-[#2C2C2E] text-sm"
                       >
                         {CAMPUS_NODES.filter((n) => n.type === 'dorm').map((n) => (
                           <option key={n.id} value={n.id}>
@@ -1037,7 +1037,7 @@ export const UserEatView: React.FC<UserEatViewProps> = ({
                         value={roomDetail}
                         onChange={(e) => setRoomDetail(e.target.value)}
                         placeholder="Room / Wing"
-                        className="min-h-[44px] px-3.5 py-2.5 rounded-2xl bg-zinc-100 dark:bg-[#2C2C2E] text-sm"
+                        className="min-h-11 px-3.5 py-2.5 rounded-2xl bg-zinc-100 dark:bg-[#2C2C2E] text-sm"
                       />
                     </div>
                     <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
@@ -1046,7 +1046,7 @@ export const UserEatView: React.FC<UserEatViewProps> = ({
                           key={val}
                           type="button"
                           onClick={() => setTip(val)}
-                          className={`min-h-[42px] py-2 rounded-full text-xs font-mono-tabular font-semibold ${
+                          className={`min-h-10 py-2 rounded-full text-xs font-mono-tabular font-semibold ${
                             tip === val
                               ? 'bg-brand-solid text-white'
                               : 'bg-zinc-100 dark:bg-[#2C2C2E] text-zinc-500'
@@ -1063,7 +1063,7 @@ export const UserEatView: React.FC<UserEatViewProps> = ({
                   type="text"
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
-                  placeholder="Delivery notes (optional)..."
+                  placeholder="Delivery notes (optional)"
                   className="w-full px-3.5 py-2.5 rounded-2xl bg-zinc-100 dark:bg-[#2C2C2E] text-sm"
                 />
 
@@ -1109,7 +1109,7 @@ export const UserEatView: React.FC<UserEatViewProps> = ({
                           key={m.id}
                           type="button"
                           onClick={() => setPaymentMethod(m.id)}
-                          className={`w-full min-h-[54px] flex items-center justify-between px-4 py-3 text-left transition-colors ${
+                          className={`w-full min-h-14 flex items-center justify-between px-4 py-3 text-left transition-colors ${
                             selected
                               ? 'bg-brand/10 text-zinc-900 dark:text-white'
                               : 'text-zinc-900 dark:text-zinc-200 hover:bg-black/[0.02] dark:hover:bg-white/[0.03]'
@@ -1208,14 +1208,14 @@ export const UserEatView: React.FC<UserEatViewProps> = ({
                       type="text"
                       value={promoCodeInput}
                       onChange={(e) => setPromoCodeInput(e.target.value)}
-                      placeholder="Enter promo code (e.g. CFSFREE)"
+                      placeholder="Promo code (e.g. CFSFREE)"
                       aria-label="Promo code"
-                      className="flex-1 min-h-[42px] px-3.5 py-2 rounded-full bg-zinc-100 dark:bg-[#2C2C2E] text-xs font-mono-tabular uppercase placeholder:normal-case focus:outline-none"
+                      className="flex-1 min-h-10 px-3.5 py-2 rounded-full bg-zinc-100 dark:bg-[#2C2C2E] text-xs font-mono-tabular uppercase placeholder:normal-case focus:outline-none"
                     />
                     <button
                       type="button"
                       onClick={handleApplyPromoCode}
-                      className="min-h-[42px] px-4 py-2 rounded-full bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 text-xs font-semibold shrink-0"
+                      className="min-h-10 px-4 py-2 rounded-full bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 text-xs font-semibold shrink-0"
                     >
                       {t(lang, 'applyVoucher')}
                     </button>
@@ -1277,7 +1277,7 @@ export const UserEatView: React.FC<UserEatViewProps> = ({
                       <span className="font-mono-tabular">-RM {discountAmount.toFixed(2)}</span>
                     </div>
                   )}
-                  <div className="flex justify-between text-lg font-bold pt-1">
+                  <div className="flex justify-between text-lg font-semibold pt-1">
                     <span>Total price</span>
                     <span className="font-mono-tabular">RM {grandTotal.toFixed(2)}</span>
                   </div>
@@ -1290,11 +1290,11 @@ export const UserEatView: React.FC<UserEatViewProps> = ({
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="w-full min-h-[48px] py-3.5 rounded-full bg-brand-solid text-white text-sm font-semibold hover:bg-brand-hover inline-flex items-center justify-center gap-2"
+                  className="w-full min-h-12 py-3.5 rounded-full bg-brand-solid text-white text-sm font-semibold hover:bg-brand-hover inline-flex items-center justify-center gap-2"
                 >
                   <span>
                     {submitting
-                      ? 'Authorizing...'
+                      ? 'Authorizing'
                       : `${t(lang, 'placeOrder')} · RM ${grandTotal.toFixed(2)}`}
                   </span>
                   <ArrowRight className="w-4 h-4" />
@@ -1312,7 +1312,7 @@ export const UserEatView: React.FC<UserEatViewProps> = ({
           onClick={() => setActivePoster(null)}
         >
           <div
-            className="w-full max-w-4xl rounded-[24px] bg-[#1C1C1E] border border-white/15 overflow-hidden shadow-2xl"
+            className="w-full max-w-4xl rounded-2xl bg-[#1C1C1E] border border-white/15 overflow-hidden shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between px-5 py-3.5 border-b border-white/10">

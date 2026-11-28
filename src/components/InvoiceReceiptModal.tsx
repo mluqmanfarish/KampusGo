@@ -1,7 +1,8 @@
 import React, { useMemo, useState } from 'react';
 import QRCode from 'qrcode';
-import { Download, Printer, X, FileCheck2 } from 'lucide-react';
+import { Download, Printer, X, FileCheck2, FileDown } from 'lucide-react';
 import {
+  downloadInvoicePdf,
   downloadInvoicePng,
   formatInvoiceTimestamp,
   formatMyrAmount,
@@ -53,7 +54,8 @@ export const InvoiceReceiptModal: React.FC<InvoiceReceiptModalProps> = ({
   invoice,
   onClose,
 }) => {
-  const [downloading, setDownloading] = useState(false);
+  const [exporting, setExporting] = useState<'pdf' | 'png' | null>(null);
+  const [exportNote, setExportNote] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
 
   const qrPayload = useMemo(() => {
     if (!invoice) return '';
@@ -70,17 +72,54 @@ export const InvoiceReceiptModal: React.FC<InvoiceReceiptModalProps> = ({
 
   if (!invoice) return null;
 
+  const handleDownloadPdf = async () => {
+    setExporting('pdf');
+    setExportNote(null);
+    try {
+      await downloadInvoicePdf(invoice);
+      setExportNote({
+        type: 'ok',
+        text: `Downloaded KampusGo-Invoice-${invoice.transactionId}.pdf`,
+      });
+    } catch {
+      setExportNote({
+        type: 'err',
+        text: 'Could not generate PDF file. Try PNG download instead.',
+      });
+    } finally {
+      setExporting(null);
+    }
+  };
+
   const handleDownloadPng = async () => {
-    setDownloading(true);
+    setExporting('png');
+    setExportNote(null);
     try {
       await downloadInvoicePng(invoice);
+      setExportNote({
+        type: 'ok',
+        text: `Downloaded KampusGo-Invoice-${invoice.transactionId}.png`,
+      });
+    } catch {
+      setExportNote({
+        type: 'err',
+        text: 'Could not generate PNG image.',
+      });
     } finally {
-      setDownloading(false);
+      setExporting(null);
     }
   };
 
   const handlePrint = () => {
-    window.print();
+    setExportNote(null);
+    try {
+      window.print();
+    } catch {
+      setExportNote({
+        type: 'err',
+        text: 'Browser print is restricted in this frame — use Download PDF above.',
+      });
+    }
   };
 
   const currency = invoice.currency || 'MYR';
@@ -92,10 +131,10 @@ export const InvoiceReceiptModal: React.FC<InvoiceReceiptModalProps> = ({
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-2xl max-h-[94dvh] flex flex-col rounded-t-[28px] sm:rounded-[28px] liquid-glass-sheet overflow-hidden invoice-modal-shell"
+        className="w-full max-w-2xl max-h-[94dvh] flex flex-col rounded-t-3xl sm:rounded-3xl liquid-glass-sheet overflow-hidden invoice-modal-shell"
       >
         {/* Modal Action Toolbar (Hidden when printing) */}
-        <div className="no-print shrink-0 px-4 sm:px-6 py-3.5 border-b border-black/8 dark:border-white/10 flex items-center justify-between gap-3">
+        <div className="no-print shrink-0 px-4 sm:px-6 py-3.5 border-b border-black/8 dark:border-white/10 flex flex-wrap items-center justify-between gap-2.5">
           <div className="flex items-center gap-2 min-w-0">
             <FileCheck2 className="w-4 h-4 text-brand dark:text-brand-glow shrink-0" />
             <span className="text-xs sm:text-sm font-semibold text-zinc-900 dark:text-white truncate font-mono-tabular">
@@ -106,21 +145,32 @@ export const InvoiceReceiptModal: React.FC<InvoiceReceiptModalProps> = ({
           <div className="flex items-center gap-2 shrink-0">
             <button
               type="button"
-              disabled={downloading}
+              disabled={exporting !== null}
+              onClick={() => void handleDownloadPdf()}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-brand-solid text-white text-xs font-semibold hover:bg-brand-hover transition-colors disabled:opacity-50"
+            >
+              <FileDown className="w-3.5 h-3.5" />
+              <span>{exporting === 'pdf' ? 'Generating PDF' : 'Download PDF'}</span>
+            </button>
+
+            <button
+              type="button"
+              disabled={exporting !== null}
               onClick={() => void handleDownloadPng()}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-brand-solid text-white text-xs font-semibold hover:bg-brand-hover active:scale-95 transition-all disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 text-xs font-semibold hover:opacity-90 transition-colors disabled:opacity-50"
             >
               <Download className="w-3.5 h-3.5" />
-              <span>{downloading ? 'Saving...' : 'Download PNG'}</span>
+              <span className="hidden sm:inline">{exporting === 'png' ? 'Saving' : 'PNG'}</span>
             </button>
 
             <button
               type="button"
               onClick={handlePrint}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 text-xs font-semibold hover:opacity-90 active:scale-95 transition-all"
+              aria-label="Print invoice"
+              title="Print invoice"
+              className="hidden sm:inline-flex items-center justify-center w-9 h-9 rounded-full bg-zinc-100 dark:bg-[#2C2C2E] text-zinc-700 dark:text-zinc-200 hover:bg-zinc-200 dark:hover:bg-white/15"
             >
-              <Printer className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">Print / PDF</span>
+              <Printer className="w-4 h-4" />
             </button>
 
             <button
@@ -133,6 +183,18 @@ export const InvoiceReceiptModal: React.FC<InvoiceReceiptModalProps> = ({
             </button>
           </div>
         </div>
+
+        {exportNote && (
+          <div
+            className={`no-print shrink-0 px-4 sm:px-6 py-2 text-xs font-medium border-b ${
+              exportNote.type === 'ok'
+                ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20'
+                : 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20'
+            }`}
+          >
+            {exportNote.text}
+          </div>
+        )}
 
         {/* Scrollable White Paper Receipt Sheet */}
         <div className="flex-1 min-h-0 overflow-y-auto p-3 sm:p-5 bg-slate-200/70 dark:bg-black/40 invoice-scroll-wrap">

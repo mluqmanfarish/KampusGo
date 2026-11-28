@@ -8,10 +8,13 @@ import {
   UtensilsCrossed,
   Send,
   ShieldCheck,
+  FileText,
 } from 'lucide-react';
 import { getCampusNode } from '../data/campus';
 import { t } from '../lib/i18n';
+import { buildOrderInvoice, buildParcelInvoice, type InvoiceData } from '../lib/invoice';
 import { CampusMap } from './CampusMap';
+import { InvoiceReceiptModal } from './InvoiceReceiptModal';
 import type { FoodOrder, Language, ParcelJob } from '../types';
 
 interface UserTrackViewProps {
@@ -43,6 +46,7 @@ export const UserTrackView: React.FC<UserTrackViewProps> = ({
   const [selectedTags, setSelectedTags] = useState<string[]>(['On Time']);
   const [comment, setComment] = useState<string>('');
   const [submittingRating, setSubmittingRating] = useState(false);
+  const [activeInvoice, setActiveInvoice] = useState<InvoiceData | null>(null);
 
   const [chatOpen, setChatOpen] = useState(false);
   const [chatInput, setChatInput] = useState('');
@@ -149,11 +153,21 @@ export const UserTrackView: React.FC<UserTrackViewProps> = ({
                   #{activeOrder.id}
                 </h2>
               </div>
-              <div className="text-right">
-                <p className="text-xs text-zinc-500 dark:text-zinc-400">Status</p>
-                <p className="text-sm font-semibold text-brand-ink dark:text-brand-glow mt-0.5">
-                  {t(lang, `status_${activeOrder.status}`)}
-                </p>
+              <div className="flex items-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => setActiveInvoice(buildOrderInvoice(activeOrder))}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-brand/12 text-brand-ink dark:text-brand-glow text-xs font-semibold hover:bg-brand/20 active:scale-95 transition-all"
+                >
+                  <FileText className="w-3.5 h-3.5" />
+                  <span>Invoice</span>
+                </button>
+                <div className="text-right">
+                  <p className="text-xs text-zinc-500 dark:text-zinc-400">Status</p>
+                  <p className="text-sm font-semibold text-brand-ink dark:text-brand-glow mt-0.5">
+                    {t(lang, `status_${activeOrder.status}`)}
+                  </p>
+                </div>
               </div>
             </div>
 
@@ -370,11 +384,21 @@ export const UserTrackView: React.FC<UserTrackViewProps> = ({
                   {activeParcel.lockerBay} → {activeParcel.dropoffLabel}
                 </p>
               </div>
-              <div className="text-right">
-                <span className="text-xs text-zinc-500">Courier Bounty</span>
-                <p className="text-lg font-bold text-brand-ink dark:text-brand-glow font-mono-tabular">
-                  RM {activeParcel.bounty.toFixed(2)}
-                </p>
+              <div className="flex items-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => setActiveInvoice(buildParcelInvoice(activeParcel))}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-brand/12 text-brand-ink dark:text-brand-glow text-xs font-semibold hover:bg-brand/20 active:scale-95 transition-all"
+                >
+                  <FileText className="w-3.5 h-3.5" />
+                  <span>Invoice</span>
+                </button>
+                <div className="text-right">
+                  <span className="text-xs text-zinc-500">Courier Bounty</span>
+                  <p className="text-lg font-bold text-brand-ink dark:text-brand-glow font-mono-tabular">
+                    RM {activeParcel.bounty.toFixed(2)}
+                  </p>
+                </div>
               </div>
             </div>
 
@@ -513,6 +537,8 @@ export const UserTrackView: React.FC<UserTrackViewProps> = ({
           </div>
         </div>
       </div>
+
+      <InvoiceReceiptModal invoice={activeInvoice} onClose={() => setActiveInvoice(null)} />
     </div>
   );
 };

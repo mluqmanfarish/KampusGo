@@ -496,6 +496,16 @@ export function createSeedState(): StoreState {
         timestamp: minsAgo(170),
       },
       {
+        id: 'WDH112826',
+        ownerType: 'cafe',
+        cafeId: 'cafe-rbsb',
+        title: 'KAMPUSGO WITHDRAWAL · Cafe RBSB',
+        category: 'withdrawal',
+        amount: -500,
+        status: 'settled',
+        timestamp: '2026-11-28T19:37:00',
+      },
+      {
         id: 'TX-304',
         ownerType: 'student',
         title: 'Courier Payout · #QD-8401',

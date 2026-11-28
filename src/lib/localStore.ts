@@ -341,6 +341,21 @@ export function localWithdrawCafeWallet(
   cafeId: string,
   amount: number
 ): StoreState {
+  const cafe = store.cafes.find((c) => c.id === cafeId);
+  const now = new Date();
+  const mmddyy = `${String(now.getMonth() + 1).padStart(2, '0')}${String(
+    now.getDate()
+  ).padStart(2, '0')}${String(now.getFullYear()).slice(-2)}`;
+  const tx = {
+    id: `WDH${mmddyy}-${Date.now().toString().slice(-3)}`,
+    ownerType: 'cafe' as const,
+    cafeId,
+    title: `KAMPUSGO WITHDRAWAL · ${cafe?.name || 'Merchant'}`,
+    category: 'withdrawal' as const,
+    amount: -amount,
+    status: 'settled' as const,
+    timestamp: now.toISOString(),
+  };
   return {
     ...store,
     cafes: store.cafes.map((c) =>
@@ -348,6 +363,7 @@ export function localWithdrawCafeWallet(
         ? { ...c, walletBalance: Number(Math.max(0, c.walletBalance - amount).toFixed(2)) }
         : c
     ),
+    transactions: [tx, ...store.transactions],
   };
 }
 

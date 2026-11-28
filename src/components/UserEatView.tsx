@@ -20,13 +20,16 @@ import {
   ChevronUp,
   Fingerprint,
   ScanFace,
+  FileText,
 } from 'lucide-react';
 import { CAMPUS_NODES } from '../data/campus';
 import { IMAGE_MAP } from '../lib/images';
 import { t } from '../lib/i18n';
 import { useGoogleMapsAvailable } from '../lib/mapsContext';
 import type { DeviceAuthState } from '../lib/deviceAuth';
+import { buildOrderInvoice, type InvoiceData } from '../lib/invoice';
 import { CampusMap } from './CampusMap';
+import { InvoiceReceiptModal } from './InvoiceReceiptModal';
 import type {
   Cafe,
   DetectedUserLocation,
@@ -243,6 +246,7 @@ export const UserEatView: React.FC<UserEatViewProps> = ({
   const [submitting, setSubmitting] = useState(false);
   const [checkoutError, setCheckoutError] = useState<string | null>(null);
   const [orderSuccess, setOrderSuccess] = useState<FoodOrder | null>(null);
+  const [activeInvoice, setActiveInvoice] = useState<InvoiceData | null>(null);
   const googleMapsAvailable = useGoogleMapsAvailable();
   const [showGoogleMapVisual, setShowGoogleMapVisual] = useState(false);
   const [autoDetectMap, setAutoDetectMap] = useState(false);
@@ -899,16 +903,26 @@ export const UserEatView: React.FC<UserEatViewProps> = ({
                   heightClass="h-[240px]"
                 />
 
-                <button
-                  type="button"
-                  onClick={() => {
-                    setOrderSuccess(null);
-                    onSetCartOpen(false);
-                  }}
-                  className="w-full py-3.5 rounded-full bg-brand-solid text-white text-sm font-semibold hover:bg-brand-hover"
-                >
-                  Done
-                </button>
+                <div className="flex flex-col sm:flex-row gap-2.5">
+                  <button
+                    type="button"
+                    onClick={() => setActiveInvoice(buildOrderInvoice(orderSuccess))}
+                    className="flex-1 min-h-[46px] py-3 rounded-full border border-brand/35 bg-brand/10 text-brand-ink dark:text-brand-glow text-sm font-semibold hover:bg-brand/15 inline-flex items-center justify-center gap-1.5"
+                  >
+                    <FileText className="w-4 h-4" />
+                    <span>View Invoice</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setOrderSuccess(null);
+                      onSetCartOpen(false);
+                    }}
+                    className="flex-1 min-h-[46px] py-3 rounded-full bg-brand-solid text-white text-sm font-semibold hover:bg-brand-hover"
+                  >
+                    Done
+                  </button>
+                </div>
               </div>
             ) : cartItems.length === 0 ? (
               <div className="p-10 flex-1 flex flex-col items-center justify-center text-center">
@@ -1324,6 +1338,8 @@ export const UserEatView: React.FC<UserEatViewProps> = ({
           </div>
         </div>
       )}
+
+      <InvoiceReceiptModal invoice={activeInvoice} onClose={() => setActiveInvoice(null)} />
     </div>
   );
 };

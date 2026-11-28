@@ -725,15 +725,19 @@ async function startServer() {
       return res.status(400).json({ error: 'Invalid withdrawal amount' });
     }
     cafe.walletBalance = Number((cafe.walletBalance - amount).toFixed(2));
+    const now = new Date();
+    const mmddyy = `${String(now.getMonth() + 1).padStart(2, '0')}${String(
+      now.getDate()
+    ).padStart(2, '0')}${String(now.getFullYear()).slice(-2)}`;
     const tx: WalletTransaction = {
-      id: `TX-W${Date.now().toString().slice(-4)}`,
+      id: `WDH${mmddyy}-${Date.now().toString().slice(-3)}`,
       ownerType: 'cafe',
       cafeId: cafe.id,
-      title: `Instant Bank Payout · ${cafe.name}`,
+      title: `KAMPUSGO WITHDRAWAL · ${cafe.name}`,
       category: 'withdrawal',
       amount: -amount,
       status: 'settled',
-      timestamp: nowIso(),
+      timestamp: now.toISOString(),
     };
     store.transactions.unshift(tx);
     const notif = pushNotification(

@@ -12,10 +12,18 @@ import {
   Clock,
   Eye,
   Fingerprint,
+  FileText,
 } from 'lucide-react';
 import { IMAGE_MAP } from '../lib/images';
 import { t } from '../lib/i18n';
 import type { DeviceAuthState } from '../lib/deviceAuth';
+import {
+  buildOrderInvoice,
+  buildTransactionInvoice,
+  buildWithdrawalInvoice,
+  type InvoiceData,
+} from '../lib/invoice';
+import { InvoiceReceiptModal } from './InvoiceReceiptModal';
 import type {
   Cafe,
   CafeTab,
@@ -78,6 +86,8 @@ export const CafeConsoleView: React.FC<CafeConsoleViewProps> = ({
 
   const [withdrawAmount, setWithdrawAmount] = useState('250');
   const [withdrawMsg, setWithdrawMsg] = useState<string | null>(null);
+  const [activeInvoice, setActiveInvoice] = useState<InvoiceData | null>(null);
+  const [lastWithdrawalInvoice, setLastWithdrawalInvoice] = useState<InvoiceData | null>(null);
 
   const activeCafe = cafes.find((c) => c.id === selectedCafeId) || cafes[0];
   const cafeOrders = orders.filter((o) => o.cafeId === activeCafe?.id);
@@ -140,6 +150,18 @@ export const CafeConsoleView: React.FC<CafeConsoleViewProps> = ({
       }
     }
     await onWithdrawCafeWallet(activeCafe.id, amt);
+    const now = new Date();
+    const mmddyy = `${String(now.getMonth() + 1).padStart(2, '0')}${String(
+      now.getDate()
+    ).padStart(2, '0')}${String(now.getFullYear()).slice(-2)}`;
+    const inv = buildWithdrawalInvoice(
+      `WDH${mmddyy}-${Date.now().toString().slice(-3)}`,
+      amt,
+      activeCafe,
+      now.toISOString()
+    );
+    setLastWithdrawalInvoice(inv);
+    setActiveInvoice(inv);
     setWithdrawMsg(`Transferred RM ${amt.toFixed(2)} to linked campus merchant account.`);
   };
 
@@ -354,6 +376,18 @@ export const CafeConsoleView: React.FC<CafeConsoleViewProps> = ({
                     </div>
                   ))}
                 </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const orderCafe = cafes.find((c) => c.id === inspectOrder.cafeId) || activeCafe;
+                    setActiveInvoice(buildOrderInvoice(inspectOrder, orderCafe));
+                    setInspectOrder(null);
+                  }}
+                  className="w-full min-h-[44px] py-2.5 rounded-full bg-brand-solid text-white text-xs font-semibold hover:bg-brand-hover inline-flex items-center justify-center gap-1.5"
+                >
+                  <FileText className="w-3.5 h-3.5" />
+                  <span>Generate Invoice Receipt</span>
+                </button>
               </div>
             </div>
           )}
@@ -707,7 +741,19 @@ export const CafeConsoleView: React.FC<CafeConsoleViewProps> = ({
                   </div>
                 )}
                 {withdrawMsg && (
-                  <p className="text-xs text-emerald-500 font-medium">{withdrawMsg}</p>
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <p className="text-xs text-emerald-500 font-medium">{withdrawMsg}</p>
+                    {lastWithdrawalInvoice && (
+                      <button
+                        type="button"
+                        onClick={() => setActiveInvoice(lastWithdrawalInvoice)}
+                        className="inline-flex items-center gap-1 text-xs font-semibold text-brand-ink dark:text-brand-glow hover:underline"
+                      >
+                        <FileText className="w-3.5 h-3.5" />
+                        <span>View Invoice</span>
+                      </button>
+                    )}
+                  </div>
                 )}
               </form>
             </div>
@@ -723,23 +769,34 @@ export const CafeConsoleView: React.FC<CafeConsoleViewProps> = ({
             <div className="divide-y divide-black/5 dark:divide-white/6">
               {cafeTransactions.map((tx) => (
                 <div key={tx.id} className="px-5 py-3.5 flex items-center justify-between gap-4">
-                  <div>
-                    <p className="text-sm font-medium">{tx.title}</p>
-                    <p className="text-xs text-zinc-500">
-                      {tx.status === 'settled' ? 'Settled' : 'Pending'} ·{' '}
+                  <div className="min-w-0">
+                    <p className="text-sm font-medium truncate">{tx.title}</p>
+                    <p className="text-xs text-zinc-500 font-mono-tabular">
+                      {tx.id} · {tx.status === 'settled' ? 'Settled' : 'Pending'} ·{' '}
                       {new Date(tx.timestamp).toLocaleTimeString([], {
                         hour: '2-digit',
                         minute: '2-digit',
                       })}
                     </p>
                   </div>
-                  <span
-                    className={`text-sm font-bold font-mono-tabular ${
-                      tx.amount >= 0 ? 'text-emerald-500' : 'text-zinc-400'
-                    }`}
-                  >
-                    {tx.amount >= 0 ? '+' : '-'}RM {Math.abs(tx.amount).toFixed(2)}
-                  </span>
+                  <div className="flex items-center gap-3 shrink-0">
+                    <span
+                      className={`text-sm font-bold font-mono-tabular ${
+                        tx.amount >= 0 ? 'text-emerald-500' : 'text-zinc-500 dark:text-zinc-300'
+                      }`}
+                    >
+                      {tx.amount >= 0 ? '+' : '-'}RM {Math.abs(tx.amount).toFixed(2)}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setActiveInvoice(buildTransactionInvoice(tx, activeCafe))}
+                      aria-label={`View invoice for ${tx.id}`}
+                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-brand/12 text-brand-ink dark:text-brand-glow text-[11px] font-semibold hover:bg-brand/20 transition-colors"
+                    >
+                      <FileText className="w-3 h-3" />
+                      <span>Invoice</span>
+                    </button>
+                  </div>
                 </div>
               ))}
             </div>
@@ -858,6 +915,8 @@ export const CafeConsoleView: React.FC<CafeConsoleViewProps> = ({
           </div>
         </section>
       )}
+
+      <InvoiceReceiptModal invoice={activeInvoice} onClose={() => setActiveInvoice(null)} />
     </div>
   );
 };

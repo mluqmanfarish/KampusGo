@@ -809,7 +809,7 @@ async function startServer() {
 
   const port = 3000;
   app.listen(port, '0.0.0.0', () => {
-    console.log(`QuadDrop server running on http://0.0.0.0:${port}`);
+    console.log(`KampusGo server running on http://0.0.0.0:${port}`);
   });
 }
 

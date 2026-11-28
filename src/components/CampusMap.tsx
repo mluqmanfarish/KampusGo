@@ -54,9 +54,9 @@ export const CampusMap: React.FC<CampusMapProps> = React.memo(({
     routeNodes.length > 1 ? interpolatePointOnPath(routeNodes, progressPct) : null;
 
   const getNodeColor = (node: CampusNode) => {
-    if (node.id === originNodeId) return '#F97316';
+    if (node.id === originNodeId) return '#12A5BC';
     if (node.id === destinationNodeId) return '#10B981';
-    if (node.id === selectedNodeId) return '#F97316';
+    if (node.id === selectedNodeId) return '#12A5BC';
     if (node.type === 'parcel_hub') return '#38BDF8';
     if (node.type === 'cafe') return '#F59E0B';
     return '#94A3B8';
@@ -78,10 +78,10 @@ export const CampusMap: React.FC<CampusMapProps> = React.memo(({
   const activeMode = googleMapsAvailable ? viewMode : 'diagram';
 
   return (
-    <div className="rounded-2xl border border-zinc-200 dark:border-white/10 bg-zinc-100 dark:bg-[#111318] overflow-hidden">
-      <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 border-b border-zinc-200 dark:border-white/10 bg-white/80 dark:bg-[#14161B]">
+    <div className="surface-card rounded-[24px] overflow-hidden">
+      <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 border-b border-black/6 dark:border-white/8 bg-white/75 dark:bg-white/[0.02] backdrop-blur-sm">
         <div className="flex items-center gap-2 min-w-0">
-          <Navigation className="w-4 h-4 text-orange-500 shrink-0" />
+          <Navigation className="w-4 h-4 text-brand dark:text-brand-glow shrink-0" />
           <span className="text-sm font-semibold text-zinc-900 dark:text-zinc-100 truncate">
             {title || 'CFS IIUM Gambang Campus Map'}
           </span>
@@ -95,7 +95,7 @@ export const CampusMap: React.FC<CampusMapProps> = React.memo(({
               {isLiveMoving && (
                 <>
                   <span aria-hidden="true">·</span>
-                  <span className="text-orange-500 font-medium">
+                  <span className="text-brand-ink dark:text-brand-glow font-medium">
                     {Math.round(progressPct)}% route
                   </span>
                 </>
@@ -108,13 +108,13 @@ export const CampusMap: React.FC<CampusMapProps> = React.memo(({
           )}
 
           {googleMapsAvailable && (
-            <div className="inline-flex p-0.5 rounded-full bg-zinc-200/80 dark:bg-[#2C2C2E] border border-black/5 dark:border-white/10">
+            <div className="inline-flex p-0.5 rounded-full liquid-glass-pill">
               <button
                 type="button"
                 onClick={() => setViewMode('diagram')}
-                className={`px-2.5 py-1 rounded-full text-[11px] font-semibold transition-colors ${
+                className={`px-3 py-1 rounded-full text-[11px] font-semibold transition-all ${
                   activeMode === 'diagram'
-                    ? 'bg-white dark:bg-[#3A3A3C] text-zinc-900 dark:text-white shadow-xs'
+                    ? 'bg-zinc-900 text-white dark:bg-white dark:text-zinc-900 shadow-xs'
                     : 'text-zinc-600 dark:text-zinc-400'
                 }`}
               >
@@ -123,9 +123,9 @@ export const CampusMap: React.FC<CampusMapProps> = React.memo(({
               <button
                 type="button"
                 onClick={() => setViewMode('google')}
-                className={`px-2.5 py-1 rounded-full text-[11px] font-semibold transition-colors ${
+                className={`px-3 py-1 rounded-full text-[11px] font-semibold transition-all ${
                   activeMode === 'google'
-                    ? 'bg-white dark:bg-[#3A3A3C] text-zinc-900 dark:text-white shadow-xs'
+                    ? 'bg-zinc-900 text-white dark:bg-white dark:text-zinc-900 shadow-xs'
                     : 'text-zinc-600 dark:text-zinc-400'
                 }`}
               >
@@ -485,7 +485,7 @@ export const CampusMap: React.FC<CampusMapProps> = React.memo(({
               <polyline
                 points={routePoints}
                 fill="none"
-                stroke="#F97316"
+                stroke="#12A5BC"
                 strokeOpacity="0.25"
                 strokeWidth="12"
                 strokeLinecap="round"
@@ -494,7 +494,7 @@ export const CampusMap: React.FC<CampusMapProps> = React.memo(({
               <polyline
                 points={routePoints}
                 fill="none"
-                stroke="#F97316"
+                stroke="#12A5BC"
                 strokeWidth="4.5"
                 strokeLinecap="round"
                 strokeLinejoin="round"
@@ -550,8 +550,8 @@ export const CampusMap: React.FC<CampusMapProps> = React.memo(({
           {/* Moving Student Courier Marker */}
           {courierPos && isLiveMoving && (
             <g transform={`translate(${courierPos.x}, ${courierPos.y})`}>
-              <circle r="18" fill="#F97316" fillOpacity="0.25" />
-              <circle r="10" fill="#F97316" stroke="#FFFFFF" strokeWidth="2.5" />
+              <circle r="18" fill="#12A5BC" fillOpacity="0.25" />
+              <circle r="10" fill="#12A5BC" stroke="#FFFFFF" strokeWidth="2.5" />
               <circle r="3.5" fill="#FFFFFF" />
             </g>
           )}
@@ -599,7 +599,7 @@ export const CampusMap: React.FC<CampusMapProps> = React.memo(({
                 onClick={() => onSelectNode(node)}
                 className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors whitespace-nowrap shrink-0 min-h-[36px] ${
                   active
-                    ? 'bg-orange-500 text-white'
+                    ? 'bg-brand-solid text-white'
                     : 'bg-zinc-100 dark:bg-white/5 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-white/10'
                 }`}
               >

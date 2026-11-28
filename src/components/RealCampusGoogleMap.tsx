@@ -268,11 +268,11 @@ export const RealCampusGoogleMap: React.FC<RealCampusGoogleMapProps> = ({
   }
 
   return (
-    <div className="rounded-2xl border border-zinc-200 dark:border-white/10 bg-white dark:bg-[#14161B] overflow-hidden">
+    <div className="surface-card rounded-[24px] overflow-hidden">
       {/* Header Bar */}
-      <div className="px-4 py-3 border-b border-zinc-200 dark:border-white/10 flex flex-wrap items-center justify-between gap-2.5">
+      <div className="px-4 py-3 border-b border-black/[0.06] dark:border-white/[0.08] flex flex-wrap items-center justify-between gap-2.5">
         <div className="flex items-center gap-2 min-w-0">
-          <Compass className="w-4 h-4 text-orange-500 shrink-0" />
+          <Compass className="w-4 h-4 text-brand dark:text-brand-glow shrink-0" />
           <span className="text-sm font-semibold text-zinc-900 dark:text-zinc-100 truncate">
             {title}
           </span>
@@ -282,9 +282,9 @@ export const RealCampusGoogleMap: React.FC<RealCampusGoogleMapProps> = ({
           <button
             type="button"
             onClick={() => setMapTypeId((prev) => (prev === 'roadmap' ? 'hybrid' : 'roadmap'))}
-            className="inline-flex items-center gap-1.5 min-h-[36px] px-3 py-1.5 rounded-full bg-zinc-100 dark:bg-[#2C2C2E] text-xs font-semibold text-zinc-700 dark:text-zinc-200 hover:bg-zinc-200 dark:hover:bg-white/15 transition-colors"
+            className="liquid-glass-pill inline-flex items-center gap-1.5 min-h-[36px] px-3 py-1.5 rounded-full text-xs font-semibold text-zinc-700 dark:text-zinc-200 hover:bg-black/5 dark:hover:bg-white/10 transition-colors"
           >
-            <Layers className="w-3.5 h-3.5 text-orange-500" />
+            <Layers className="w-3.5 h-3.5 text-brand dark:text-brand-glow" />
             <span>{mapTypeId === 'roadmap' ? 'Satellite' : 'Map'}</span>
           </button>
 
@@ -292,7 +292,7 @@ export const RealCampusGoogleMap: React.FC<RealCampusGoogleMapProps> = ({
             type="button"
             disabled={detecting}
             onClick={handleDetectMyLocation}
-            className="inline-flex items-center gap-1.5 min-h-[36px] px-3.5 py-1.5 rounded-full bg-orange-500 text-white text-xs font-semibold hover:bg-orange-600 disabled:opacity-60 active:scale-95 transition-all whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 min-h-[36px] px-3.5 py-1.5 rounded-full bg-brand-solid text-white text-xs font-semibold hover:bg-brand-hover disabled:opacity-60 active:scale-95 transition-all whitespace-nowrap"
           >
             {detecting ? (
               <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -305,7 +305,7 @@ export const RealCampusGoogleMap: React.FC<RealCampusGoogleMapProps> = ({
       </div>
 
       {/* Campus Place Visual Search Strip */}
-      <div className="px-4 py-2.5 border-b border-zinc-200 dark:border-white/10 bg-zinc-50/70 dark:bg-[#181A20] flex flex-col sm:flex-row sm:items-center gap-2">
+      <div className="px-4 py-2.5 border-b border-black/[0.06] dark:border-white/[0.08] bg-zinc-50/70 dark:bg-white/[0.02] flex flex-col sm:flex-row sm:items-center gap-2">
         <form
           onSubmit={(e) => {
             e.preventDefault();
@@ -321,7 +321,7 @@ export const RealCampusGoogleMap: React.FC<RealCampusGoogleMapProps> = ({
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Find CFS IIUM landmark or Mahallah on Google Maps..."
               aria-label="Search campus place on Google Maps"
-              className="w-full min-h-[38px] pl-8 pr-3 py-1.5 rounded-full bg-white dark:bg-[#2C2C2E] border border-black/8 dark:border-white/10 text-xs text-zinc-900 dark:text-white placeholder:text-zinc-400 focus:outline-none focus:border-orange-500"
+              className="w-full min-h-[38px] pl-8 pr-3 py-1.5 rounded-full bg-white dark:bg-[#2C2C2E] border border-black/[0.08] dark:border-white/[0.1] text-xs text-zinc-900 dark:text-white placeholder:text-zinc-400 focus:outline-none focus:border-brand"
             />
           </div>
           <button
@@ -346,7 +346,7 @@ export const RealCampusGoogleMap: React.FC<RealCampusGoogleMapProps> = ({
                 setSearchQuery(preset.query);
                 void runPlaceSearch(preset.query, true);
               }}
-              className="min-h-[32px] px-3 py-1 rounded-full bg-white dark:bg-[#2C2C2E] border border-black/8 dark:border-white/10 text-[11px] font-medium text-zinc-700 dark:text-zinc-300 hover:border-orange-500 whitespace-nowrap shrink-0"
+              className="liquid-glass-pill min-h-[32px] px-3 py-1 rounded-full text-[11px] font-medium text-zinc-700 dark:text-zinc-300 hover:text-brand-ink dark:hover:text-brand-glow whitespace-nowrap shrink-0 transition-colors"
             >
               {preset.label}
             </button>
@@ -358,7 +358,7 @@ export const RealCampusGoogleMap: React.FC<RealCampusGoogleMapProps> = ({
       <div className={`relative w-full ${heightClass} bg-zinc-200 dark:bg-[#0F1116]`}>
         {!isLoaded && (
           <div className="absolute inset-0 z-10 flex items-center justify-center bg-zinc-100/80 dark:bg-[#0F1116]/80 text-xs text-zinc-500 gap-2">
-            <Loader2 className="w-4 h-4 animate-spin text-orange-500" />
+            <Loader2 className="w-4 h-4 animate-spin text-brand" />
             <span>Loading Google Maps...</span>
           </div>
         )}
@@ -392,8 +392,8 @@ export const RealCampusGoogleMap: React.FC<RealCampusGoogleMapProps> = ({
               }}
             >
               <Pin
-                background={selectedPlace?.id === place.id ? '#EA580C' : '#18181B'}
-                borderColor="#F97316"
+                background={selectedPlace?.id === place.id ? '#0D8BA0' : '#0F172A'}
+                borderColor="#12A5BC"
                 glyphColor="#FFFFFF"
                 scale={selectedPlace?.id === place.id ? 1.15 : 0.95}
               />
@@ -434,7 +434,7 @@ export const RealCampusGoogleMap: React.FC<RealCampusGoogleMapProps> = ({
                     href={selectedPlace.googleMapsURI}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 text-[11px] font-semibold text-orange-600 hover:underline pt-0.5"
+                    className="inline-flex items-center gap-1 text-[11px] font-semibold text-brand-ink hover:underline pt-0.5"
                   >
                     <span>Open in Google Maps</span>
                     <ExternalLink className="w-3 h-3" />
@@ -468,7 +468,7 @@ export const RealCampusGoogleMap: React.FC<RealCampusGoogleMapProps> = ({
       </div>
 
       {/* Location Detection Readout & Status Footer */}
-      <div className="px-4 py-2.5 border-t border-zinc-200 dark:border-white/10 bg-zinc-50/90 dark:bg-[#161920] flex flex-wrap items-center justify-between gap-2 text-xs">
+      <div className="px-4 py-2.5 border-t border-black/[0.06] dark:border-white/[0.08] bg-zinc-50/70 dark:bg-white/[0.02] flex flex-wrap items-center justify-between gap-2 text-xs">
         {locationError ? (
           <span className="text-amber-600 dark:text-amber-400 font-medium">{locationError}</span>
         ) : detectedLocation ? (

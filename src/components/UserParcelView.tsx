@@ -74,65 +74,47 @@ export const UserParcelView: React.FC<UserParcelViewProps> = ({
   };
 
   return (
-    <div className="space-y-7">
-      <div>
-        <p className="text-xs font-medium text-sky-400">CFS IIUM Gambang Campus Logistics</p>
-        <h1 className="text-2xl md:text-3xl font-bold tracking-tight mt-0.5">
-          {t(lang, 'parcelHubTitle')}
-        </h1>
-      </div>
+    <div className="space-y-5 sm:space-y-6">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3.5">
+        <div>
+          <p className="text-xs font-medium text-sky-400">CFS IIUM Gambang Campus Logistics</p>
+          <h1 className="text-2xl md:text-3xl font-bold tracking-tight mt-0.5">
+            {t(lang, 'parcelHubTitle')}
+          </h1>
+        </div>
 
-      {/* Two Quick-Action Cards (inspired by image_de95f859 left screen) */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <button
-          type="button"
-          onClick={() => setSubMode('courier')}
-          className={`rounded-[22px] p-5 border text-left flex items-center justify-between gap-4 transition-all active:scale-[0.98] ${
-            subMode === 'courier'
-              ? 'border-orange-500 bg-orange-500/10'
-              : 'border-black/6 dark:border-white/10 bg-white dark:bg-[#1C1C1E]'
-          }`}
-        >
-          <div>
-            <p className="text-base font-bold">Be a Parcel Pickup</p>
-            <p className="text-xs text-zinc-500 mt-1">
-              {openParcels.length} packages waiting at Parcel Hub
-            </p>
-          </div>
-          <img
-            src={IMAGE_MAP.parcel}
-            alt="Be a Parcel Pickup"
-            referrerPolicy="no-referrer"
-            className="w-16 h-16 rounded-2xl object-cover shrink-0"
-          />
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setSubMode('request')}
-          className={`rounded-[22px] p-5 border text-left flex items-center justify-between gap-4 transition-all active:scale-[0.98] ${
-            subMode === 'request'
-              ? 'border-orange-500 bg-orange-500/10'
-              : 'border-black/6 dark:border-white/10 bg-white dark:bg-[#1C1C1E]'
-          }`}
-        >
-          <div>
-            <p className="text-base font-bold">{t(lang, 'requestParcel')}</p>
-            <p className="text-xs text-zinc-500 mt-1">
-              Send a student courier to fetch your locker parcel
-            </p>
-          </div>
-          <div className="w-16 h-16 rounded-2xl bg-orange-500/15 text-orange-500 flex items-center justify-center shrink-0">
-            <Package className="w-7 h-7" />
-          </div>
-        </button>
+        {/* Sleek Segmented Mode Toggle */}
+        <div className="inline-flex p-1 rounded-full bg-slate-200/75 dark:bg-[#11171B] border border-black/5 dark:border-white/10 self-start sm:self-auto">
+          <button
+            type="button"
+            onClick={() => setSubMode('courier')}
+            className={`px-4 min-h-[38px] rounded-full text-xs font-semibold whitespace-nowrap transition-all ${
+              subMode === 'courier'
+                ? 'bg-brand-solid text-white shadow-xs'
+                : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white'
+            }`}
+          >
+            Pick Up Parcels ({openParcels.length})
+          </button>
+          <button
+            type="button"
+            onClick={() => setSubMode('request')}
+            className={`px-4 min-h-[38px] rounded-full text-xs font-semibold whitespace-nowrap transition-all ${
+              subMode === 'request'
+                ? 'bg-brand-solid text-white shadow-xs'
+                : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white'
+            }`}
+          >
+            {t(lang, 'requestParcel')}
+          </button>
+        </div>
       </div>
 
       {subMode === 'request' ? (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           <form
             onSubmit={handleCreateRequest}
-            className="lg:col-span-6 rounded-[24px] border border-black/6 dark:border-white/10 bg-white dark:bg-[#1C1C1E] p-4 sm:p-6 space-y-4"
+            className="lg:col-span-6 surface-card rounded-[24px] p-4 sm:p-6 space-y-4"
           >
             <h2 className="text-base font-bold">Post Parcel Hub Pickup Request</h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -214,7 +196,7 @@ export const UserParcelView: React.FC<UserParcelViewProps> = ({
                   onClick={() => setBounty(b)}
                   className={`min-h-[44px] py-2.5 rounded-full text-xs font-mono-tabular font-semibold ${
                     bounty === b
-                      ? 'bg-orange-500 text-white'
+                      ? 'bg-brand-solid text-white'
                       : 'bg-zinc-100 dark:bg-[#2C2C2E] text-zinc-500'
                   }`}
                 >
@@ -226,7 +208,7 @@ export const UserParcelView: React.FC<UserParcelViewProps> = ({
             <button
               type="submit"
               disabled={submitting}
-              className="w-full min-h-[48px] inline-flex items-center justify-center gap-2 py-3.5 rounded-full bg-orange-500 text-white text-sm font-semibold hover:bg-orange-600"
+              className="w-full min-h-[48px] inline-flex items-center justify-center gap-2 py-3.5 rounded-full bg-brand-solid text-white text-sm font-semibold hover:bg-brand-hover"
             >
               <PlusCircle className="w-4 h-4" />
               <span>Post Parcel Pickup · RM {bounty.toFixed(2)}</span>
@@ -256,7 +238,7 @@ export const UserParcelView: React.FC<UserParcelViewProps> = ({
                   <div
                     key={parcel.id}
                     onClick={() => setFocusedParcelId(parcel.id)}
-                    className="cursor-pointer rounded-[22px] border border-orange-500/60 bg-orange-500/10 p-4 sm:p-5 space-y-4"
+                    className="cursor-pointer rounded-[22px] border border-brand/60 bg-brand/10 p-4 sm:p-5 space-y-4"
                   >
                     <div className="flex items-start justify-between gap-3 sm:gap-4">
                       <div className="flex items-start gap-3 min-w-0">
@@ -306,7 +288,7 @@ export const UserParcelView: React.FC<UserParcelViewProps> = ({
                             await onUpdateParcelStatus(parcel.id, 'en_route');
                             setBusyId(null);
                           }}
-                          className="w-full sm:w-auto min-h-[44px] px-4 py-2.5 rounded-full bg-orange-500 text-white text-xs font-semibold"
+                          className="w-full sm:w-auto min-h-[44px] px-4 py-2.5 rounded-full bg-brand-solid text-white text-xs font-semibold hover:bg-brand-hover"
                         >
                           Depart Hub for Dorm
                         </button>
@@ -343,10 +325,10 @@ export const UserParcelView: React.FC<UserParcelViewProps> = ({
                   <div
                     key={parcel.id}
                     onClick={() => setFocusedParcelId(parcel.id)}
-                    className={`cursor-pointer rounded-[22px] border p-4 sm:p-5 space-y-3 transition-colors ${
+                    className={`cursor-pointer rounded-[22px] p-4 sm:p-5 space-y-3 transition-colors ${
                       focusedParcel?.id === parcel.id
-                        ? 'border-orange-500 bg-orange-500/8'
-                        : 'border-black/6 dark:border-white/10 bg-white dark:bg-[#1C1C1E]'
+                        ? 'border border-brand bg-brand/8'
+                        : 'surface-card'
                     }`}
                   >
                     <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 sm:gap-4">
@@ -390,7 +372,7 @@ export const UserParcelView: React.FC<UserParcelViewProps> = ({
                             setFocusedParcelId(parcel.id);
                             setBusyId(null);
                           }}
-                          className="min-h-[44px] px-4 py-2.5 rounded-full bg-orange-500 text-white text-xs font-semibold hover:bg-orange-600 whitespace-nowrap"
+                          className="min-h-[44px] px-4 py-2.5 rounded-full bg-brand-solid text-white text-xs font-semibold hover:bg-brand-hover whitespace-nowrap"
                         >
                           {t(lang, 'claimParcel')}
                         </button>
@@ -416,7 +398,7 @@ export const UserParcelView: React.FC<UserParcelViewProps> = ({
               heightClass="h-[240px] sm:h-[340px]"
             />
 
-            <div className="rounded-[22px] border border-black/6 dark:border-white/10 bg-white dark:bg-[#1C1C1E] p-5 space-y-2">
+            <div className="surface-card rounded-[22px] p-5 space-y-2">
               <div className="flex items-center gap-2 text-sm font-semibold">
                 <Truck className="w-4 h-4 text-sky-400" />
                 <span>Darul Al-Hikmah Parcel Hub Protocol</span>

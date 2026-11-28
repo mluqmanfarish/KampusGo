@@ -64,54 +64,52 @@ export const UserCourierView: React.FC<UserCourierViewProps> = ({
   };
 
   return (
-    <div className="space-y-7">
+    <div className="space-y-5 sm:space-y-6">
       {/* Apple HIG Courier Reputation Card */}
-      <section className="rounded-[24px] border border-black/6 dark:border-white/10 bg-white dark:bg-[#1C1C1E] p-4 sm:p-6">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5 sm:gap-6">
-          <div className="flex items-center gap-3.5 sm:gap-4">
-            <div className="w-12 h-12 sm:w-13 sm:h-13 rounded-full bg-orange-500/15 text-orange-500 flex items-center justify-center font-bold text-base sm:text-lg shrink-0">
-              JV
-            </div>
-            <div>
-              <div className="flex flex-wrap items-center gap-2">
-                <h1 className="text-xl font-bold">{courierProfile.name}</h1>
-                <span className="inline-flex items-center gap-1 text-xs text-emerald-500 font-medium">
-                  <ShieldCheck className="w-3.5 h-3.5" />
-                  Verified Student Courier
-                </span>
-              </div>
-              <p className="text-xs text-zinc-500 mt-0.5">
-                {courierProfile.major} · ID {courierProfile.studentId}
-              </p>
-            </div>
+      <section className="surface-card rounded-[22px] overflow-hidden">
+        <div className="p-4 sm:p-5 flex items-center gap-3.5">
+          <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-brand/15 text-brand-ink dark:text-brand-glow flex items-center justify-center font-bold text-sm sm:text-base shrink-0">
+            JV
           </div>
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
+              <h1 className="text-lg sm:text-xl font-bold truncate">{courierProfile.name}</h1>
+              <span className="inline-flex items-center gap-1 text-xs text-emerald-500 font-medium">
+                <ShieldCheck className="w-3.5 h-3.5" />
+                Verified Courier
+              </span>
+            </div>
+            <p className="text-xs text-zinc-500 mt-0.5 truncate">
+              {courierProfile.major} · ID {courierProfile.studentId}
+            </p>
+          </div>
+        </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-5 lg:gap-8">
-            <div>
-              <p className="text-xs text-zinc-500">Reputation</p>
-              <p className="text-lg font-bold font-mono-tabular flex items-center gap-1 mt-0.5">
-                <Star className="w-4 h-4 fill-amber-400 text-amber-400" />
-                {courierProfile.rating.toFixed(2)}
-              </p>
-            </div>
-            <div>
-              <p className="text-xs text-zinc-500">Completed Drops</p>
-              <p className="text-lg font-bold font-mono-tabular mt-0.5">
-                {courierProfile.totalDeliveries}
-              </p>
-            </div>
-            <div>
-              <p className="text-xs text-zinc-500">On-Time Rate</p>
-              <p className="text-lg font-bold text-emerald-500 font-mono-tabular mt-0.5">
-                {courierProfile.onTimeRate.toFixed(1)}%
-              </p>
-            </div>
-            <div>
-              <p className="text-xs text-zinc-500">Courier Earnings</p>
-              <p className="text-lg font-bold text-orange-500 font-mono-tabular mt-0.5">
-                RM {courierProfile.walletBalance.toFixed(2)}
-              </p>
-            </div>
+        <div className="grid grid-cols-2 sm:grid-cols-4 border-t border-black/6 dark:border-white/8">
+          <div className="p-3.5 sm:p-4 border-b border-r sm:border-b-0 border-black/6 dark:border-white/8">
+            <p className="text-[11px] sm:text-xs text-zinc-500">Reputation</p>
+            <p className="text-base sm:text-lg font-bold font-mono-tabular flex items-center gap-1 mt-0.5">
+              <Star className="w-4 h-4 fill-amber-400 text-amber-400" />
+              {courierProfile.rating.toFixed(2)}
+            </p>
+          </div>
+          <div className="p-3.5 sm:p-4 border-b sm:border-b-0 sm:border-r border-black/6 dark:border-white/8">
+            <p className="text-[11px] sm:text-xs text-zinc-500">Drops</p>
+            <p className="text-base sm:text-lg font-bold font-mono-tabular mt-0.5">
+              {courierProfile.totalDeliveries}
+            </p>
+          </div>
+          <div className="p-3.5 sm:p-4 border-r border-black/6 dark:border-white/8">
+            <p className="text-[11px] sm:text-xs text-zinc-500">On-Time</p>
+            <p className="text-base sm:text-lg font-bold text-emerald-500 font-mono-tabular mt-0.5">
+              {courierProfile.onTimeRate.toFixed(1)}%
+            </p>
+          </div>
+          <div className="p-3.5 sm:p-4">
+            <p className="text-[11px] sm:text-xs text-zinc-500">Earnings</p>
+            <p className="text-base sm:text-lg font-bold text-brand-ink dark:text-brand-glow font-mono-tabular mt-0.5">
+              RM {courierProfile.walletBalance.toFixed(2)}
+            </p>
           </div>
         </div>
       </section>
@@ -131,15 +129,15 @@ export const UserCourierView: React.FC<UserCourierViewProps> = ({
                   <div
                     key={order.id}
                     onClick={() => setSelectedGigId(order.id)}
-                    className={`cursor-pointer rounded-[22px] border p-4 sm:p-5 transition-colors ${
+                    className={`cursor-pointer rounded-[22px] p-4 sm:p-5 transition-colors ${
                       focusedGig?.id === order.id
-                        ? 'border-orange-500 bg-orange-500/8'
-                        : 'border-black/6 dark:border-white/10 bg-white dark:bg-[#1C1C1E]'
+                        ? 'border border-brand bg-brand/8'
+                        : 'surface-card'
                     }`}
                   >
                     <div className="flex flex-wrap items-start justify-between gap-3">
                       <div className="min-w-0 flex-1">
-                        <p className="text-xs text-orange-500 font-medium inline-flex items-center gap-1.5">
+                        <p className="text-xs text-brand-ink dark:text-brand-glow font-medium inline-flex items-center gap-1.5">
                           <Bike className="w-3.5 h-3.5 shrink-0" />
                           <span className="font-mono-tabular">#{order.id}</span>
                           <span>· {t(lang, `status_${order.status}`)}</span>
@@ -204,7 +202,7 @@ export const UserCourierView: React.FC<UserCourierViewProps> = ({
             </div>
 
             {openGigs.length === 0 ? (
-              <div className="rounded-[22px] border border-black/6 dark:border-white/10 bg-white dark:bg-[#1C1C1E] p-8 text-center text-sm text-zinc-500">
+              <div className="surface-card rounded-[22px] p-8 text-center text-sm text-zinc-500">
                 All student food orders are currently claimed.
               </div>
             ) : (
@@ -217,10 +215,10 @@ export const UserCourierView: React.FC<UserCourierViewProps> = ({
                   <div
                     key={order.id}
                     onClick={() => setSelectedGigId(order.id)}
-                    className={`cursor-pointer rounded-[22px] border p-4 sm:p-5 transition-colors ${
+                    className={`cursor-pointer rounded-[22px] p-4 sm:p-5 transition-colors ${
                       focusedGig?.id === order.id
-                        ? 'border-orange-500 bg-orange-500/8'
-                        : 'border-black/6 dark:border-white/10 bg-white dark:bg-[#1C1C1E]'
+                        ? 'border border-brand bg-brand/8'
+                        : 'surface-card'
                     }`}
                   >
                     <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 sm:gap-4">
@@ -234,7 +232,7 @@ export const UserCourierView: React.FC<UserCourierViewProps> = ({
                           <span>{dropNode.shortName}</span>
                         </h3>
                         <p className="text-xs text-zinc-500 flex items-center gap-1.5">
-                          <MapPin className="w-3.5 h-3.5 text-orange-500 shrink-0" />
+                          <MapPin className="w-3.5 h-3.5 text-brand dark:text-brand-glow shrink-0" />
                           <span className="truncate">{order.dropoffLabel}</span>
                         </p>
                       </div>
@@ -255,7 +253,7 @@ export const UserCourierView: React.FC<UserCourierViewProps> = ({
                             e.stopPropagation();
                             handleClaim(order.id);
                           }}
-                          className="min-h-[44px] px-4 py-2.5 rounded-full bg-orange-500 text-white text-xs font-semibold hover:bg-orange-600 whitespace-nowrap"
+                          className="min-h-[44px] px-4 py-2.5 rounded-full bg-brand-solid text-white text-xs font-semibold hover:bg-brand-hover whitespace-nowrap"
                         >
                           {t(lang, 'claimGig')}
                         </button>
@@ -282,7 +280,7 @@ export const UserCourierView: React.FC<UserCourierViewProps> = ({
             heightClass="h-[240px] sm:h-[300px]"
           />
 
-          <div className="rounded-[22px] border border-black/6 dark:border-white/10 bg-white dark:bg-[#1C1C1E] p-5 space-y-4">
+          <div className="surface-card rounded-[22px] p-5 space-y-4">
             <div className="flex items-center justify-between">
               <h3 className="text-sm font-semibold">Recent Student Reviews</h3>
               <span className="text-xs text-zinc-500 font-mono-tabular">

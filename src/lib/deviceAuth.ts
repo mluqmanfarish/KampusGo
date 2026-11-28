@@ -222,7 +222,7 @@ export async function enrollDeviceBiometric(): Promise<BiometricActionResult> {
       publicKey: {
         challenge,
         rp: {
-          name: 'QuadDrop · CFS IIUM',
+          name: 'KampusGo · CFS IIUM',
         },
         user: {
           id: userId,

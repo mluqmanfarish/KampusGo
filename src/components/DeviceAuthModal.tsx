@@ -19,6 +19,7 @@ import {
   type BiometricCapability,
   type DeviceAuthState,
 } from '../lib/deviceAuth';
+import { KampusGoAppIcon } from './KampusGoBrand';
 
 interface DeviceAuthSettingsModalProps {
   open: boolean;
@@ -161,7 +162,7 @@ export const DeviceAuthSettingsModal: React.FC<DeviceAuthSettingsModalProps> = (
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/65 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/50 backdrop-blur-xs"
       onClick={onClose}
     >
       <div
@@ -169,9 +170,9 @@ export const DeviceAuthSettingsModal: React.FC<DeviceAuthSettingsModalProps> = (
         aria-modal="true"
         aria-labelledby="device-auth-settings-title"
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-lg rounded-t-[28px] sm:rounded-[26px] bg-white dark:bg-[#1C1C1E] border border-black/10 dark:border-white/12 p-5 sm:p-6 pb-safe max-h-[90dvh] overflow-y-auto space-y-5 shadow-2xl"
+        className="w-full max-w-lg rounded-t-[28px] sm:rounded-[28px] liquid-glass-sheet p-5 sm:p-6 pb-safe max-h-[90dvh] overflow-y-auto space-y-5"
       >
-        <div className="w-10 h-1.5 rounded-full bg-zinc-300 dark:bg-white/20 mx-auto sm:hidden" />
+        <div className="w-10 h-1 rounded-full bg-zinc-400/50 dark:bg-white/25 mx-auto sm:hidden" />
 
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-3">
@@ -179,7 +180,7 @@ export const DeviceAuthSettingsModal: React.FC<DeviceAuthSettingsModalProps> = (
               className={`w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 ${
                 state.enabled
                   ? 'bg-emerald-500/15 text-emerald-500'
-                  : 'bg-orange-500/15 text-orange-500'
+                  : 'bg-brand/15 text-brand dark:text-brand-glow'
               }`}
             >
               <BiometricIcon className="w-5 h-5" />
@@ -242,7 +243,7 @@ export const DeviceAuthSettingsModal: React.FC<DeviceAuthSettingsModalProps> = (
                   type="button"
                   disabled={busy}
                   onClick={handleEnrollBiometric}
-                  className="flex-1 min-w-[180px] min-h-[44px] px-4 py-2.5 rounded-full bg-orange-500 text-white text-xs font-semibold hover:bg-orange-600 disabled:opacity-50 inline-flex items-center justify-center gap-2 active:scale-[0.98] transition-all"
+                  className="flex-1 min-w-[180px] min-h-[44px] px-4 py-2.5 rounded-full bg-brand-solid text-white text-xs font-semibold hover:bg-brand-hover disabled:opacity-50 inline-flex items-center justify-center gap-2 active:scale-[0.98] transition-all"
                 >
                   <BiometricIcon className="w-4 h-4" />
                   <span>{busy ? 'Waiting for Device...' : `Enable ${state.deviceLabel}`}</span>
@@ -306,55 +307,57 @@ export const DeviceAuthSettingsModal: React.FC<DeviceAuthSettingsModalProps> = (
           </p>
         )}
 
-        {/* Protection Scopes */}
-        <div className="space-y-2.5">
-          <h3 className="text-xs font-semibold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider">
+        {/* Protection Scopes (Apple HIG Grouped List) */}
+        <div className="space-y-2">
+          <h3 className="text-xs font-semibold text-zinc-500 dark:text-zinc-400 px-1">
             Protection Triggers
           </h3>
-          {(
-            [
-              {
-                key: 'requireOnCheckout',
-                title: 'Authorize Student Food Checkout',
-                sub: 'Prompt Fingerprint / Face ID before placing paid campus orders',
-              },
-              {
-                key: 'requireOnWalletPayout',
-                title: 'Guard Cafe Bank Payouts',
-                sub: 'Require biometric or PIN check before cafe wallet transfers',
-              },
-              {
-                key: 'requireOnAppOpen',
-                title: 'Lock QuadDrop on Launch',
-                sub: 'Keep orders & wallet private behind lock screen on reopen',
-              },
-            ] as const
-          ).map((item) => {
-            const on = state[item.key];
-            return (
-              <button
-                key={item.key}
-                type="button"
-                onClick={() => toggleRule(item.key)}
-                className="w-full min-h-[54px] px-4 py-3 rounded-2xl border border-black/6 dark:border-white/10 bg-zinc-50/60 dark:bg-[#2C2C2E]/45 flex items-center justify-between gap-3 text-left"
-              >
-                <div className="min-w-0">
-                  <p className="text-xs sm:text-sm font-semibold text-zinc-900 dark:text-white">
-                    {item.title}
-                  </p>
-                  <p className="text-[11px] text-zinc-500 dark:text-zinc-400 mt-0.5">{item.sub}</p>
-                </div>
-                <span
-                  aria-hidden="true"
-                  className={`w-11 h-6 rounded-full p-0.5 transition-colors shrink-0 flex items-center ${
-                    on ? 'bg-emerald-500 justify-end' : 'bg-zinc-300 dark:bg-zinc-600 justify-start'
-                  }`}
+          <div className="rounded-2xl border border-black/8 dark:border-white/10 bg-white/60 dark:bg-white/[0.04] divide-y divide-black/6 dark:divide-white/8 overflow-hidden">
+            {(
+              [
+                {
+                  key: 'requireOnCheckout',
+                  title: 'Authorize Student Food Checkout',
+                  sub: 'Verify with Face ID / Fingerprint before placing paid orders',
+                },
+                {
+                  key: 'requireOnWalletPayout',
+                  title: 'Guard Cafe Bank Payouts',
+                  sub: 'Require biometric or PIN check before merchant transfers',
+                },
+                {
+                  key: 'requireOnAppOpen',
+                  title: 'Lock KampusGo on Launch',
+                  sub: 'Keep orders & wallet private behind lock screen on reopen',
+                },
+              ] as const
+            ).map((item) => {
+              const on = state[item.key];
+              return (
+                <button
+                  key={item.key}
+                  type="button"
+                  onClick={() => toggleRule(item.key)}
+                  className="w-full min-h-[54px] px-4 py-3 flex items-center justify-between gap-3 text-left hover:bg-black/[0.02] dark:hover:bg-white/[0.03] transition-colors"
                 >
-                  <span className="w-5 h-5 rounded-full bg-white shadow-xs" />
-                </span>
-              </button>
-            );
-          })}
+                  <div className="min-w-0">
+                    <p className="text-xs sm:text-sm font-semibold text-zinc-900 dark:text-white">
+                      {item.title}
+                    </p>
+                    <p className="text-[11px] text-zinc-500 dark:text-zinc-400 mt-0.5">{item.sub}</p>
+                  </div>
+                  <span
+                    aria-hidden="true"
+                    className={`w-11 h-6 rounded-full p-0.5 transition-colors shrink-0 flex items-center ${
+                      on ? 'bg-emerald-500 justify-end' : 'bg-zinc-300 dark:bg-zinc-600 justify-start'
+                    }`}
+                  >
+                    <span className="w-5 h-5 rounded-full bg-white shadow-xs" />
+                  </span>
+                </button>
+              );
+            })}
+          </div>
         </div>
 
         {/* Fallback 4-digit PIN */}
@@ -364,7 +367,7 @@ export const DeviceAuthSettingsModal: React.FC<DeviceAuthSettingsModalProps> = (
         >
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold text-zinc-800 dark:text-zinc-200 flex items-center gap-1.5">
-              <KeyRound className="w-3.5 h-3.5 text-orange-500" />
+              <KeyRound className="w-3.5 h-3.5 text-brand dark:text-brand-glow" />
               <span>4-Digit Fallback PIN</span>
             </span>
             <span className="text-[11px] text-zinc-500">Default: {DEFAULT_DEVICE_PIN}</span>
@@ -409,7 +412,7 @@ export const DeviceAuthSettingsModal: React.FC<DeviceAuthSettingsModalProps> = (
           <button
             type="button"
             onClick={onClose}
-            className="min-h-[44px] px-6 py-2.5 rounded-full bg-orange-500 text-white text-xs font-semibold hover:bg-orange-600"
+            className="min-h-[44px] px-6 py-2.5 rounded-full bg-brand-solid text-white text-xs font-semibold hover:bg-brand-hover"
           >
             Done
           </button>
@@ -481,7 +484,7 @@ export const DeviceAuthChallengeModal: React.FC<DeviceAuthChallengeModalProps> =
 
   return (
     <div
-      className="fixed inset-0 z-[55] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/70 backdrop-blur-sm"
+      className="fixed inset-0 z-[55] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/55 backdrop-blur-xs"
       onClick={onCancel}
     >
       <div
@@ -489,13 +492,13 @@ export const DeviceAuthChallengeModal: React.FC<DeviceAuthChallengeModalProps> =
         aria-modal="true"
         aria-labelledby="device-auth-challenge-title"
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-sm rounded-t-[28px] sm:rounded-[26px] bg-white dark:bg-[#1C1C1E] border border-black/10 dark:border-white/12 p-5 sm:p-6 pb-safe space-y-4 shadow-2xl"
+        className="w-full max-w-sm rounded-t-[28px] sm:rounded-[28px] liquid-glass-sheet p-5 sm:p-6 pb-safe space-y-4"
       >
-        <div className="w-10 h-1.5 rounded-full bg-zinc-300 dark:bg-white/20 mx-auto sm:hidden" />
+        <div className="w-10 h-1 rounded-full bg-zinc-400/50 dark:bg-white/25 mx-auto sm:hidden" />
 
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2.5">
-            <div className="w-10 h-10 rounded-2xl bg-orange-500/15 text-orange-500 flex items-center justify-center shrink-0">
+            <div className="w-10 h-10 rounded-2xl bg-brand/15 text-brand dark:text-brand-glow flex items-center justify-center shrink-0">
               <ShieldCheck className="w-5 h-5" />
             </div>
             <div>
@@ -523,7 +526,7 @@ export const DeviceAuthChallengeModal: React.FC<DeviceAuthChallengeModalProps> =
             type="button"
             disabled={verifying}
             onClick={runBiometric}
-            className="w-full min-h-[48px] px-4 py-3 rounded-full bg-orange-500 text-white text-sm font-semibold hover:bg-orange-600 disabled:opacity-60 inline-flex items-center justify-center gap-2 active:scale-[0.98] transition-all"
+            className="w-full min-h-[48px] px-4 py-3 rounded-full bg-brand-solid text-white text-sm font-semibold hover:bg-brand-hover disabled:opacity-60 inline-flex items-center justify-center gap-2 active:scale-[0.98] transition-all"
           >
             <BiometricIcon className="w-5 h-5" />
             <span>
@@ -619,15 +622,15 @@ export const DeviceLockOverlay: React.FC<DeviceLockOverlayProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-[60] bg-[#F2F2F7]/98 dark:bg-[#09090B]/98 backdrop-blur-xl flex items-center justify-center p-4">
-      <div className="w-full max-w-sm rounded-[28px] bg-white dark:bg-[#1C1C1E] border border-black/10 dark:border-white/12 p-6 sm:p-7 space-y-5 shadow-2xl text-center">
-        <div className="w-14 h-14 mx-auto rounded-2xl bg-orange-500/15 text-orange-500 flex items-center justify-center">
-          <BiometricIcon className="w-7 h-7" />
+    <div className="fixed inset-0 z-[60] ambient-stage bg-[#F3F7F8]/96 dark:bg-[#080C0E]/96 backdrop-blur-xl flex items-center justify-center p-4">
+      <div className="w-full max-w-sm rounded-[28px] liquid-glass-sheet p-6 sm:p-7 space-y-5 text-center">
+        <div className="flex flex-col items-center gap-2.5">
+          <KampusGoAppIcon className="w-14 h-14 rounded-[16px] shadow-md shadow-brand/25" />
         </div>
 
         <div>
-          <h2 className="text-xl font-bold text-zinc-900 dark:text-white">QuadDrop Locked</h2>
-          <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1">
+          <h2 className="text-xl font-bold text-slate-900 dark:text-white">KampusGo Locked</h2>
+          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
             Verify with {state.biometricEnrolled ? state.deviceLabel : 'your 4-digit Device PIN'} to
             continue.
           </p>
@@ -638,9 +641,9 @@ export const DeviceLockOverlay: React.FC<DeviceLockOverlayProps> = ({
             type="button"
             disabled={busy}
             onClick={handleBiometricUnlock}
-            className="w-full min-h-[48px] px-5 py-3 rounded-full bg-orange-500 text-white text-sm font-semibold hover:bg-orange-600 disabled:opacity-60 inline-flex items-center justify-center gap-2 active:scale-[0.98] transition-all"
+            className="w-full min-h-[48px] px-5 py-3 rounded-full bg-brand-solid text-white text-sm font-semibold hover:bg-brand-hover disabled:opacity-60 inline-flex items-center justify-center gap-2 active:scale-[0.98] transition-all"
           >
-            <Unlock className="w-4 h-4" />
+            <BiometricIcon className="w-4 h-4" />
             <span>{busy ? 'Checking Biometric...' : `Unlock with ${state.deviceLabel}`}</span>
           </button>
         )}

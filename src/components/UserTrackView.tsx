@@ -98,7 +98,7 @@ export const UserTrackView: React.FC<UserTrackViewProps> = ({
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <p className="text-xs font-medium text-orange-500">Location Tracking</p>
+          <p className="text-xs font-medium text-brand-ink dark:text-brand-glow">Location Tracking</p>
           <h1 className="text-2xl md:text-3xl font-bold tracking-tight">
             {t(lang, 'liveTracking')}
           </h1>
@@ -139,26 +139,26 @@ export const UserTrackView: React.FC<UserTrackViewProps> = ({
       </div>
 
       <div className="space-y-6">
-        {/* 1. Booking Timeline Above */}
+        {/* 1. Apple Live Activity Tracking Card (Dual-theme Light/Dark) */}
         {selectedType === 'order' && activeOrder && (
-          <div className="rounded-[24px] sm:rounded-[26px] bg-[#18191D] text-white border border-white/10 p-4 sm:p-6 space-y-5 sm:space-y-6 shadow-xl">
+          <div className="surface-card rounded-[26px] p-5 sm:p-6 space-y-5 sm:space-y-6">
             <div className="flex flex-wrap items-start justify-between gap-4">
               <div>
-                <p className="text-xs text-zinc-400">Booking ID</p>
-                <h2 className="text-xl sm:text-2xl font-bold font-mono-tabular mt-0.5">
+                <p className="text-xs text-zinc-500 dark:text-zinc-400">Booking ID</p>
+                <h2 className="text-xl sm:text-2xl font-bold font-mono-tabular mt-0.5 text-zinc-900 dark:text-white">
                   #{activeOrder.id}
                 </h2>
               </div>
               <div className="text-right">
-                <p className="text-xs text-zinc-400">Status</p>
-                <p className="text-sm font-semibold text-orange-400 mt-0.5">
+                <p className="text-xs text-zinc-500 dark:text-zinc-400">Status</p>
+                <p className="text-sm font-semibold text-brand-ink dark:text-brand-glow mt-0.5">
                   {t(lang, `status_${activeOrder.status}`)}
                 </p>
               </div>
             </div>
 
-            {/* Dotted Horizontal Checkpoint Progress */}
-            <div className="grid grid-cols-5 gap-1 sm:gap-2 items-center">
+            {/* Checkpoint Progress */}
+            <div className="grid grid-cols-5 gap-1.5 sm:gap-2 items-center">
               {(['new', 'preparing', 'ready', 'en_route', 'delivered'] as const).map(
                 (step, idx) => {
                   const orderIdx = [
@@ -174,16 +174,16 @@ export const UserTrackView: React.FC<UserTrackViewProps> = ({
                       <div className="flex items-center gap-1 sm:gap-1.5">
                         <span
                           className={`w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full shrink-0 ${
-                            done ? 'bg-orange-500' : 'bg-white/15'
+                            done ? 'bg-brand' : 'bg-zinc-300 dark:bg-white/15'
                           }`}
                         />
                         <div
                           className={`h-[2px] flex-1 border-b-2 border-dotted ${
-                            done ? 'border-orange-500' : 'border-white/15'
+                            done ? 'border-brand' : 'border-zinc-300 dark:border-white/15'
                           }`}
                         />
                       </div>
-                      <p className="text-[10px] sm:text-[11px] text-zinc-400 capitalize truncate">
+                      <p className="text-[10px] sm:text-[11px] text-zinc-500 dark:text-zinc-400 capitalize truncate">
                         {step.replace('_', ' ')}
                       </p>
                     </div>
@@ -193,24 +193,24 @@ export const UserTrackView: React.FC<UserTrackViewProps> = ({
             </div>
 
             {/* Origin -> Destination Grid */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-2 border-t border-white/10 text-xs">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-3 border-t border-black/8 dark:border-white/10 text-xs">
               <div>
-                <p className="text-zinc-400">From</p>
-                <p className="font-semibold mt-1">{activeOrder.cafeName}</p>
+                <p className="text-zinc-500 dark:text-zinc-400">From</p>
+                <p className="font-semibold mt-1 text-zinc-900 dark:text-white">{activeOrder.cafeName}</p>
               </div>
               <div>
-                <p className="text-zinc-400">To</p>
-                <p className="font-semibold mt-1">
+                <p className="text-zinc-500 dark:text-zinc-400">To</p>
+                <p className="font-semibold mt-1 text-zinc-900 dark:text-white">
                   {getCampusNode(activeOrder.dropoffNodeId).shortName}
                 </p>
               </div>
               <div>
-                <p className="text-zinc-400">Student</p>
-                <p className="font-semibold mt-1">{activeOrder.customerName}</p>
+                <p className="text-zinc-500 dark:text-zinc-400">Student</p>
+                <p className="font-semibold mt-1 text-zinc-900 dark:text-white">{activeOrder.customerName}</p>
               </div>
               <div>
-                <p className="text-zinc-400">Order Cost</p>
-                <p className="font-semibold font-mono-tabular mt-1">
+                <p className="text-zinc-500 dark:text-zinc-400">Order Cost</p>
+                <p className="font-semibold font-mono-tabular mt-1 text-zinc-900 dark:text-white">
                   RM {activeOrder.total.toFixed(2)}
                 </p>
               </div>
@@ -218,17 +218,17 @@ export const UserTrackView: React.FC<UserTrackViewProps> = ({
 
             {/* Courier Row with Circular Call & Chat Actions */}
             {activeOrder.courierName && (
-              <div className="pt-4 border-t border-white/10 flex items-center justify-between gap-4">
+              <div className="pt-4 border-t border-black/8 dark:border-white/10 flex items-center justify-between gap-4">
                 <div className="flex items-center gap-3">
-                  <div className="w-11 h-11 rounded-full bg-orange-500/20 text-orange-400 flex items-center justify-center font-bold text-sm">
+                  <div className="w-11 h-11 rounded-full bg-brand/15 text-brand-ink dark:text-brand-glow flex items-center justify-center font-bold text-sm">
                     {activeOrder.courierName
                       .split(' ')
                       .map((s) => s[0])
                       .join('')}
                   </div>
                   <div>
-                    <p className="text-sm font-semibold">{activeOrder.courierName}</p>
-                    <p className="text-xs text-zinc-400 font-mono-tabular flex items-center gap-1">
+                    <p className="text-sm font-semibold text-zinc-900 dark:text-white">{activeOrder.courierName}</p>
+                    <p className="text-xs text-zinc-500 dark:text-zinc-400 font-mono-tabular flex items-center gap-1">
                       <Star className="w-3 h-3 fill-amber-400 text-amber-400" />
                       {activeOrder.courierRatingScore?.toFixed(2) || '4.92'} · Courier
                     </p>
@@ -240,7 +240,7 @@ export const UserTrackView: React.FC<UserTrackViewProps> = ({
                     type="button"
                     onClick={() => setChatOpen((v) => !v)}
                     aria-label="Call courier"
-                    className="w-11 h-11 rounded-full bg-orange-500 text-white flex items-center justify-center hover:bg-orange-600"
+                    className="w-11 h-11 rounded-full bg-brand-solid text-white flex items-center justify-center hover:bg-brand-hover transition-colors"
                   >
                     <Phone className="w-4 h-4" />
                   </button>
@@ -248,7 +248,7 @@ export const UserTrackView: React.FC<UserTrackViewProps> = ({
                     type="button"
                     onClick={() => setChatOpen((v) => !v)}
                     aria-label="Message courier"
-                    className="w-11 h-11 rounded-full bg-white text-zinc-900 flex items-center justify-center hover:bg-zinc-200"
+                    className="w-11 h-11 rounded-full bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 flex items-center justify-center hover:opacity-90 transition-opacity"
                   >
                     <MessageSquare className="w-4 h-4" />
                   </button>
@@ -257,12 +257,12 @@ export const UserTrackView: React.FC<UserTrackViewProps> = ({
             )}
 
             {chatOpen && (
-              <div className="rounded-2xl bg-black/35 border border-white/10 p-4 space-y-3">
+              <div className="rounded-2xl bg-zinc-100/80 dark:bg-black/35 border border-black/8 dark:border-white/10 p-4 space-y-3">
                 <div className="space-y-2 max-h-36 overflow-y-auto">
                   {chatLog.map((m, i) => (
-                    <div key={i} className="text-xs flex items-baseline justify-between gap-2">
+                    <div key={i} className="text-xs flex items-baseline justify-between gap-2 text-zinc-800 dark:text-zinc-200">
                       <span>
-                        <strong className="text-orange-400">{m.from}:</strong> {m.text}
+                        <strong className="text-brand-ink dark:text-brand-glow">{m.from}:</strong> {m.text}
                       </span>
                       <span className="text-[10px] text-zinc-500 shrink-0">{m.time}</span>
                     </div>
@@ -274,11 +274,11 @@ export const UserTrackView: React.FC<UserTrackViewProps> = ({
                     value={chatInput}
                     onChange={(e) => setChatInput(e.target.value)}
                     placeholder="Send dorm access note..."
-                    className="flex-1 px-3.5 py-2 rounded-full bg-[#2C2C2E] text-xs text-white focus:outline-none"
+                    className="flex-1 min-h-[40px] px-3.5 py-2 rounded-full bg-white dark:bg-[#2C2C2E] border border-black/8 dark:border-white/10 text-xs text-zinc-900 dark:text-white focus:outline-none"
                   />
                   <button
                     type="submit"
-                    className="px-4 py-2 rounded-full bg-orange-500 text-white text-xs font-semibold inline-flex items-center gap-1"
+                    className="min-h-[40px] px-4 py-2 rounded-full bg-brand-solid text-white text-xs font-semibold inline-flex items-center gap-1 hover:bg-brand-hover"
                   >
                     <Send className="w-3.5 h-3.5" />
                     Send
@@ -316,7 +316,7 @@ export const UserTrackView: React.FC<UserTrackViewProps> = ({
                         type="button"
                         onClick={() => toggleTag(tag)}
                         className={`px-3 py-1.5 rounded-full text-xs font-medium ${
-                          active ? 'bg-orange-500 text-white' : 'bg-white/10 text-zinc-300'
+                          active ? 'bg-brand-solid text-white' : 'bg-white/10 text-zinc-300'
                         }`}
                       >
                         {tag}
@@ -335,7 +335,7 @@ export const UserTrackView: React.FC<UserTrackViewProps> = ({
                   <button
                     type="submit"
                     disabled={submittingRating}
-                    className="min-h-[44px] px-5 py-2.5 rounded-full bg-orange-500 text-white text-xs font-semibold whitespace-nowrap"
+                    className="min-h-[44px] px-5 py-2.5 rounded-full bg-brand-solid text-white text-xs font-semibold hover:bg-brand-hover whitespace-nowrap"
                   >
                     {t(lang, 'submitRating')}
                   </button>
@@ -372,7 +372,7 @@ export const UserTrackView: React.FC<UserTrackViewProps> = ({
               </div>
               <div className="text-right">
                 <span className="text-xs text-zinc-500">Courier Bounty</span>
-                <p className="text-lg font-bold text-orange-500 font-mono-tabular">
+                <p className="text-lg font-bold text-brand-ink dark:text-brand-glow font-mono-tabular">
                   RM {activeParcel.bounty.toFixed(2)}
                 </p>
               </div>
@@ -405,7 +405,7 @@ export const UserTrackView: React.FC<UserTrackViewProps> = ({
                     <span
                       className={`w-3.5 h-3.5 rounded-full border-2 ${
                         step.active
-                          ? 'border-orange-500 bg-orange-500/20'
+                          ? 'border-brand bg-brand/20'
                           : 'border-zinc-400 dark:border-zinc-600'
                       }`}
                     />
@@ -429,7 +429,7 @@ export const UserTrackView: React.FC<UserTrackViewProps> = ({
             progressPct={activeOrder.progressPct}
             isLiveMoving={activeOrder.status === 'en_route'}
             title={`Location Tracking · #${activeOrder.id}`}
-            heightClass="h-[240px] sm:h-[340px]"
+            heightClass="h-[210px] sm:h-[320px]"
           />
         )}
 
@@ -440,16 +440,16 @@ export const UserTrackView: React.FC<UserTrackViewProps> = ({
             progressPct={activeParcel.progressPct}
             isLiveMoving={activeParcel.status === 'en_route'}
             title={`Parcel Tracking · #${activeParcel.trackingCode}`}
-            heightClass="h-[240px] sm:h-[340px]"
+            heightClass="h-[210px] sm:h-[320px]"
           />
         )}
 
-        {/* 3. Order / Parcel List Below */}
-        <div className="space-y-3">
-          <h3 className="text-sm font-semibold text-zinc-500 dark:text-zinc-400">
+        {/* 3. Unified Apple HIG Order / Parcel List */}
+        <div className="space-y-2.5">
+          <h3 className="text-xs font-semibold text-zinc-500 dark:text-zinc-400">
             {selectedType === 'order' ? 'Order List' : 'Parcel List'}
           </h3>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+          <div className="surface-card rounded-[22px] divide-y divide-black/6 dark:divide-white/8 overflow-hidden">
             {selectedType === 'order'
               ? orders.map((o) => {
                   const active = activeOrder?.id === o.id;
@@ -458,22 +458,28 @@ export const UserTrackView: React.FC<UserTrackViewProps> = ({
                       key={o.id}
                       type="button"
                       onClick={() => setSelectedId(o.id)}
-                      className={`w-full text-left rounded-[20px] border p-4 transition-all ${
+                      className={`w-full text-left px-4 py-3.5 transition-colors flex items-center justify-between gap-3 ${
                         active
-                          ? 'border-orange-500 bg-orange-500/10'
-                          : 'border-black/6 dark:border-white/10 bg-white dark:bg-[#1C1C1E]'
+                          ? 'bg-brand/10'
+                          : 'hover:bg-black/[0.02] dark:hover:bg-white/[0.03]'
                       }`}
                     >
-                      <div className="flex items-center justify-between text-xs">
-                        <span className="font-mono-tabular font-semibold">#{o.id}</span>
-                        <span className="text-orange-500 font-medium">
-                          {t(lang, `status_${o.status}`)}
-                        </span>
+                      <div className="min-w-0">
+                        <p className="text-sm font-semibold truncate text-zinc-900 dark:text-white">
+                          {o.cafeName}
+                        </p>
+                        <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5 truncate">
+                          #{o.id} · {o.dropoffLabel}
+                        </p>
                       </div>
-                      <p className="text-sm font-semibold mt-1 truncate">{o.cafeName}</p>
-                      <p className="text-xs text-zinc-500 mt-0.5 truncate">
-                        {o.dropoffLabel} · RM {o.total.toFixed(2)}
-                      </p>
+                      <div className="text-right shrink-0">
+                        <p className="text-xs font-mono-tabular font-bold text-zinc-900 dark:text-white">
+                          RM {o.total.toFixed(2)}
+                        </p>
+                        <p className="text-[11px] text-brand-ink dark:text-brand-glow font-medium mt-0.5">
+                          {t(lang, `status_${o.status}`)}
+                        </p>
+                      </div>
                     </button>
                   );
                 })
@@ -484,22 +490,23 @@ export const UserTrackView: React.FC<UserTrackViewProps> = ({
                       key={p.id}
                       type="button"
                       onClick={() => setSelectedId(p.id)}
-                      className={`w-full text-left rounded-[20px] border p-4 transition-all ${
+                      className={`w-full text-left px-4 py-3.5 transition-colors flex items-center justify-between gap-3 ${
                         active
-                          ? 'border-orange-500 bg-orange-500/10'
-                          : 'border-black/6 dark:border-white/10 bg-white dark:bg-[#1C1C1E]'
+                          ? 'bg-brand/10'
+                          : 'hover:bg-black/[0.02] dark:hover:bg-white/[0.03]'
                       }`}
                     >
-                      <div className="flex items-center justify-between text-xs">
-                        <span className="font-mono-tabular font-semibold">#{p.trackingCode}</span>
-                        <span className="text-sky-400 font-medium">
-                          {t(lang, `status_${p.status}`)}
-                        </span>
+                      <div className="min-w-0">
+                        <p className="text-sm font-semibold truncate text-zinc-900 dark:text-white">
+                          {p.carrier} · {p.lockerBay}
+                        </p>
+                        <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5 truncate">
+                          #{p.trackingCode} · {p.dropoffLabel}
+                        </p>
                       </div>
-                      <p className="text-sm font-semibold mt-1 truncate">
-                        {p.carrier} · {p.lockerBay}
-                      </p>
-                      <p className="text-xs text-zinc-500 mt-0.5 truncate">{p.dropoffLabel}</p>
+                      <span className="text-[11px] text-sky-500 font-medium shrink-0">
+                        {t(lang, `status_${p.status}`)}
+                      </span>
                     </button>
                   );
                 })}

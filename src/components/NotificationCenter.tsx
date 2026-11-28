@@ -32,7 +32,7 @@ export const NotificationCenter: React.FC<NotificationCenterProps> = ({
   const getIcon = (kind: AppNotification['kind']) => {
     switch (kind) {
       case 'courier':
-        return <Bike className="w-4 h-4 text-orange-500 shrink-0" />;
+        return <Bike className="w-4 h-4 text-brand dark:text-brand-glow shrink-0" />;
       case 'parcel':
         return <Package className="w-4 h-4 text-sky-400 shrink-0" />;
       case 'wallet':
@@ -54,9 +54,9 @@ export const NotificationCenter: React.FC<NotificationCenterProps> = ({
         {activeToasts.map((toast) => (
           <div
             key={toast.id}
-            className="pointer-events-auto flex items-start gap-3 p-3.5 rounded-xl bg-white/95 dark:bg-[#191C24]/95 backdrop-blur-md border border-zinc-200 dark:border-white/12 shadow-xl transition-all duration-200"
+            className="pointer-events-auto flex items-start gap-3 p-3.5 rounded-2xl liquid-glass-sheet transition-all duration-200"
           >
-            <div className="mt-0.5 p-2 rounded-lg bg-zinc-100 dark:bg-white/5">
+            <div className="mt-0.5 p-2 rounded-xl bg-black/5 dark:bg-white/8">
               {getIcon(toast.kind)}
             </div>
             <div className="flex-1 min-w-0">
@@ -71,7 +71,7 @@ export const NotificationCenter: React.FC<NotificationCenterProps> = ({
               type="button"
               onClick={() => onDismissToast(toast.id)}
               aria-label="Dismiss notification"
-              className="p-1 text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200"
+              className="p-1.5 rounded-full text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200"
             >
               <X className="w-3.5 h-3.5" />
             </button>
@@ -81,21 +81,27 @@ export const NotificationCenter: React.FC<NotificationCenterProps> = ({
 
       {/* Slide-over Notification Drawer (bottom sheet on mobile) */}
       {open && (
-        <div className="fixed inset-0 z-50 flex items-end sm:items-stretch sm:justify-end bg-black/50 backdrop-blur-xs">
-          <div className="w-full sm:max-w-md max-h-[88dvh] sm:max-h-full h-auto sm:h-full rounded-t-[28px] sm:rounded-none bg-white dark:bg-[#13151B] border-t sm:border-t-0 sm:border-l border-zinc-200 dark:border-white/10 flex flex-col overflow-hidden">
-            <div className="w-10 h-1.5 rounded-full bg-zinc-300 dark:bg-white/20 mx-auto mt-2.5 sm:hidden shrink-0" />
-            <div className="flex items-center justify-between px-5 py-3.5 sm:py-4 border-b border-zinc-200 dark:border-white/10">
+        <div
+          className="fixed inset-0 z-50 flex items-end sm:items-stretch sm:justify-end bg-black/45 backdrop-blur-xs"
+          onClick={onClose}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full sm:max-w-md max-h-[88dvh] sm:max-h-full h-auto sm:h-full rounded-t-[28px] sm:rounded-none liquid-glass-sheet flex flex-col overflow-hidden"
+          >
+            <div className="w-10 h-1 rounded-full bg-zinc-400/50 dark:bg-white/25 mx-auto mt-2.5 sm:hidden shrink-0" />
+            <div className="flex items-center justify-between px-5 py-3.5 sm:py-4 border-b border-black/8 dark:border-white/10">
               <div className="flex items-center gap-2.5">
-                <Bell className="w-4 h-4 text-orange-500" />
+                <Bell className="w-4 h-4 text-brand dark:text-brand-glow" />
                 <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-100">
-                  Push Notifications
+                  Notifications
                 </h2>
               </div>
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-1.5">
                 <button
                   type="button"
                   onClick={onMarkAllRead}
-                  className="min-h-[40px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-white/5 whitespace-nowrap shrink-0"
+                  className="min-h-[40px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium text-zinc-600 dark:text-zinc-300 hover:bg-black/5 dark:hover:bg-white/8 whitespace-nowrap shrink-0"
                 >
                   <CheckCheck className="w-3.5 h-3.5" />
                   Mark read
@@ -104,7 +110,7 @@ export const NotificationCenter: React.FC<NotificationCenterProps> = ({
                   type="button"
                   onClick={onClose}
                   aria-label="Close notifications"
-                  className="w-10 h-10 rounded-full flex items-center justify-center text-zinc-500 hover:bg-zinc-100 dark:hover:bg-white/5"
+                  className="w-10 h-10 rounded-full flex items-center justify-center text-zinc-500 hover:bg-black/5 dark:hover:bg-white/8"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -112,23 +118,23 @@ export const NotificationCenter: React.FC<NotificationCenterProps> = ({
             </div>
 
             {browserPermission !== 'granted' && browserPermission !== 'unsupported' && (
-              <div className="px-5 py-3 bg-orange-500/10 border-b border-orange-500/20 flex items-center justify-between gap-3">
+              <div className="px-5 py-3 bg-brand/8 border-b border-brand/15 flex items-center justify-between gap-3">
                 <p className="text-xs text-zinc-700 dark:text-zinc-300">
-                  Enable desktop push alerts for courier arrivals &amp; parcel drops.
+                  Enable browser alerts for courier arrivals &amp; parcel drops.
                 </p>
                 <button
                   type="button"
                   onClick={requestPushPermission}
-                  className="px-3 py-1.5 rounded-lg bg-orange-500 text-white text-xs font-medium hover:bg-orange-600 whitespace-nowrap shrink-0"
+                  className="min-h-[36px] px-3.5 py-1.5 rounded-full bg-brand-solid text-white text-xs font-semibold hover:bg-brand-hover whitespace-nowrap shrink-0"
                 >
                   Enable
                 </button>
               </div>
             )}
 
-            <div className="flex-1 overflow-y-auto divide-y divide-zinc-100 dark:divide-white/5">
+            <div className="flex-1 overflow-y-auto divide-y divide-black/6 dark:divide-white/8">
               {notifications.length === 0 ? (
-                <div className="p-8 text-center text-sm text-zinc-500">
+                <div className="p-10 text-center text-sm text-zinc-500">
                   No notifications yet.
                 </div>
               ) : (
@@ -136,15 +142,15 @@ export const NotificationCenter: React.FC<NotificationCenterProps> = ({
                   <div
                     key={n.id}
                     className={`px-5 py-4 flex items-start gap-3 ${
-                      !n.read ? 'bg-orange-500/[0.04]' : ''
+                      !n.read ? 'bg-brand/[0.05]' : ''
                     }`}
                   >
-                    <div className="p-2 rounded-lg bg-zinc-100 dark:bg-white/5 mt-0.5">
+                    <div className="p-2 rounded-xl bg-black/5 dark:bg-white/6 mt-0.5">
                       {getIcon(n.kind)}
                     </div>
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center justify-between gap-2">
-                        <p className="text-sm font-medium text-zinc-900 dark:text-zinc-100 truncate">
+                        <p className="text-sm font-semibold text-zinc-900 dark:text-zinc-100 truncate">
                           {n.title}
                         </p>
                         <span className="text-xs text-zinc-500 font-mono-tabular shrink-0">

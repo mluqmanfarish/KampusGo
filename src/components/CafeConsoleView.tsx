@@ -147,7 +147,7 @@ export const CafeConsoleView: React.FC<CafeConsoleViewProps> = ({
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <p className="text-xs font-medium text-orange-500">Campus Merchant Console</p>
+          <p className="text-xs font-medium text-brand-ink dark:text-brand-glow">Campus Merchant Console</p>
           <select
             value={selectedCafeId}
             onChange={(e) => setSelectedCafeId(e.target.value)}
@@ -197,7 +197,7 @@ export const CafeConsoleView: React.FC<CafeConsoleViewProps> = ({
                     onClick={() => setOrderFilter(seg.id)}
                     className={`px-3.5 sm:px-4 min-h-[38px] rounded-full text-xs font-semibold whitespace-nowrap shrink-0 transition-all ${
                       orderFilter === seg.id
-                        ? 'bg-orange-500 text-white shadow-xs'
+                        ? 'bg-brand-solid text-white shadow-xs'
                         : 'text-zinc-600 dark:text-zinc-400'
                     }`}
                   >
@@ -209,7 +209,7 @@ export const CafeConsoleView: React.FC<CafeConsoleViewProps> = ({
           </div>
 
           {filteredOrders.length === 0 ? (
-            <div className="rounded-[22px] border border-black/6 dark:border-white/10 bg-white dark:bg-[#1C1C1E] p-12 text-center text-sm text-zinc-500">
+            <div className="surface-card rounded-[22px] p-12 text-center text-sm text-zinc-500">
               No orders in the {orderFilter} queue for {activeCafe?.name}.
             </div>
           ) : (
@@ -217,7 +217,7 @@ export const CafeConsoleView: React.FC<CafeConsoleViewProps> = ({
               {filteredOrders.map((order) => (
                 <article
                   key={order.id}
-                  className="rounded-[22px] border border-black/6 dark:border-white/10 bg-white dark:bg-[#1C1C1E] p-5 flex flex-col justify-between gap-4"
+                  className="surface-card rounded-[22px] p-5 flex flex-col justify-between gap-4"
                 >
                   <div className="space-y-2.5">
                     <div className="flex items-center justify-between text-xs">
@@ -276,7 +276,7 @@ export const CafeConsoleView: React.FC<CafeConsoleViewProps> = ({
                       <button
                         type="button"
                         onClick={() => onUpdateOrderStatus(order.id, 'ready')}
-                        className="col-span-2 min-h-[44px] py-2 rounded-full bg-orange-500 text-white text-xs font-semibold hover:bg-orange-600"
+                        className="col-span-2 min-h-[44px] py-2 rounded-full bg-brand-solid text-white text-xs font-semibold hover:bg-brand-hover"
                       >
                         {t(lang, 'markReady')}
                       </button>
@@ -316,9 +316,15 @@ export const CafeConsoleView: React.FC<CafeConsoleViewProps> = ({
           )}
 
           {inspectOrder && (
-            <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/60 backdrop-blur-sm">
-              <div className="w-full max-w-md rounded-t-[28px] sm:rounded-[24px] bg-white dark:bg-[#1C1C1E] border border-black/10 dark:border-white/10 p-5 sm:p-6 pb-safe space-y-4 max-h-[85vh] overflow-y-auto">
-                <div className="w-10 h-1.5 rounded-full bg-zinc-300 dark:bg-white/20 mx-auto sm:hidden" />
+            <div
+              className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/50 backdrop-blur-xs"
+              onClick={() => setInspectOrder(null)}
+            >
+              <div
+                onClick={(e) => e.stopPropagation()}
+                className="w-full max-w-md rounded-t-[28px] sm:rounded-[28px] liquid-glass-sheet p-5 sm:p-6 pb-safe space-y-4 max-h-[85vh] overflow-y-auto"
+              >
+                <div className="w-10 h-1 rounded-full bg-zinc-400/50 dark:bg-white/25 mx-auto sm:hidden" />
                 <div className="flex items-center justify-between">
                   <h3 className="text-base font-bold font-mono-tabular">
                     Order #{inspectOrder.id}
@@ -362,7 +368,7 @@ export const CafeConsoleView: React.FC<CafeConsoleViewProps> = ({
             <button
               type="button"
               onClick={() => setShowAddModal(true)}
-              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-orange-500 text-white text-xs font-semibold hover:bg-orange-600"
+              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-brand-solid text-white text-xs font-semibold hover:bg-brand-hover"
             >
               <Plus className="w-4 h-4" />
               <span>{t(lang, 'addNewItem')}</span>
@@ -376,7 +382,7 @@ export const CafeConsoleView: React.FC<CafeConsoleViewProps> = ({
               return (
                 <article
                   key={item.id}
-                  className="rounded-[22px] border border-black/6 dark:border-white/10 bg-white dark:bg-[#1C1C1E] p-4 space-y-3"
+                  className="surface-card rounded-[22px] p-4 space-y-3"
                 >
                   <div className="flex items-center gap-3">
                     <img
@@ -446,7 +452,7 @@ export const CafeConsoleView: React.FC<CafeConsoleViewProps> = ({
           </div>
 
           {/* Desktop Inventory Table */}
-          <div className="hidden md:block rounded-[22px] border border-black/6 dark:border-white/10 bg-white dark:bg-[#1C1C1E] overflow-x-auto">
+          <div className="hidden md:block surface-card rounded-[22px] overflow-x-auto">
             <table className="w-full text-left border-collapse min-w-[680px]">
               <thead>
                 <tr className="border-b border-black/8 dark:border-white/10 text-xs text-zinc-500">
@@ -537,12 +543,16 @@ export const CafeConsoleView: React.FC<CafeConsoleViewProps> = ({
           </div>
 
           {showAddModal && (
-            <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/60 backdrop-blur-sm">
+            <div
+              className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/50 backdrop-blur-xs"
+              onClick={() => setShowAddModal(false)}
+            >
               <form
                 onSubmit={handleCreateItem}
-                className="w-full max-w-md rounded-t-[28px] sm:rounded-[24px] bg-white dark:bg-[#1C1C1E] border border-black/10 dark:border-white/10 p-5 sm:p-6 pb-safe space-y-4 max-h-[90vh] overflow-y-auto"
+                onClick={(e) => e.stopPropagation()}
+                className="w-full max-w-md rounded-t-[28px] sm:rounded-[28px] liquid-glass-sheet p-5 sm:p-6 pb-safe space-y-4 max-h-[90vh] overflow-y-auto"
               >
-                <div className="w-10 h-1.5 rounded-full bg-zinc-300 dark:bg-white/20 mx-auto sm:hidden" />
+                <div className="w-10 h-1 rounded-full bg-zinc-400/50 dark:bg-white/25 mx-auto sm:hidden" />
                 <div className="flex items-center justify-between">
                   <h3 className="text-base font-bold">{t(lang, 'addNewItem')}</h3>
                   <button
@@ -613,7 +623,7 @@ export const CafeConsoleView: React.FC<CafeConsoleViewProps> = ({
                 />
                 <button
                   type="submit"
-                  className="w-full py-3 rounded-full bg-orange-500 text-white text-sm font-semibold hover:bg-orange-600"
+                  className="w-full py-3 rounded-full bg-brand-solid text-white text-sm font-semibold hover:bg-brand-hover"
                 >
                   Save to Cafe Menu
                 </button>
@@ -627,10 +637,10 @@ export const CafeConsoleView: React.FC<CafeConsoleViewProps> = ({
       {activeTab === 'wallet' && activeCafe && (
         <section className="grid grid-cols-1 lg:grid-cols-12 gap-6">
           <div className="lg:col-span-5">
-            <div className="rounded-[24px] border border-black/6 dark:border-white/10 bg-white dark:bg-[#1C1C1E] p-6 space-y-5">
+            <div className="surface-card rounded-[24px] p-6 space-y-5">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2 text-sm font-semibold">
-                  <Wallet className="w-4 h-4 text-orange-500" />
+                  <Wallet className="w-4 h-4 text-brand dark:text-brand-glow" />
                   <span>{t(lang, 'digitalWalletTitle')}</span>
                 </div>
                 <span className="text-xs text-emerald-500 font-medium">Instant Settlement</span>
@@ -663,7 +673,7 @@ export const CafeConsoleView: React.FC<CafeConsoleViewProps> = ({
                   />
                   <button
                     type="submit"
-                    className="min-h-[44px] inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-full bg-orange-500 text-white text-xs font-semibold hover:bg-orange-600 whitespace-nowrap shrink-0"
+                    className="min-h-[44px] inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-full bg-brand-solid text-white text-xs font-semibold hover:bg-brand-hover whitespace-nowrap shrink-0"
                   >
                     <ArrowUpRight className="w-4 h-4" />
                     <span>{t(lang, 'withdrawFunds')}</span>
@@ -690,7 +700,7 @@ export const CafeConsoleView: React.FC<CafeConsoleViewProps> = ({
                     <button
                       type="button"
                       onClick={onOpenDeviceAuth}
-                      className="font-semibold text-orange-500 hover:underline shrink-0"
+                      className="font-semibold text-brand-ink dark:text-brand-glow hover:underline shrink-0"
                     >
                       {deviceAuth?.enabled ? 'Settings' : 'Enable Face ID / PIN'}
                     </button>
@@ -703,7 +713,7 @@ export const CafeConsoleView: React.FC<CafeConsoleViewProps> = ({
             </div>
           </div>
 
-          <div className="lg:col-span-7 rounded-[24px] border border-black/6 dark:border-white/10 bg-white dark:bg-[#1C1C1E] overflow-hidden">
+          <div className="lg:col-span-7 surface-card rounded-[24px] overflow-hidden">
             <div className="px-5 py-4 border-b border-black/8 dark:border-white/10 flex items-center justify-between">
               <h3 className="text-sm font-semibold">Digital Wallet Ledger</h3>
               <span className="text-xs text-zinc-500 font-mono-tabular">
@@ -752,39 +762,39 @@ export const CafeConsoleView: React.FC<CafeConsoleViewProps> = ({
             </button>
           </div>
 
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-            <div className="rounded-[22px] border border-black/6 dark:border-white/10 bg-white dark:bg-[#1C1C1E] p-5">
+          <div className="surface-card rounded-[22px] grid grid-cols-2 lg:grid-cols-4 overflow-hidden">
+            <div className="p-4 sm:p-5 border-b border-r lg:border-b-0 border-black/6 dark:border-white/8">
               <p className="text-xs text-zinc-500">Daily Gross Sales</p>
-              <p className="text-2xl font-bold font-mono-tabular mt-1">
+              <p className="text-xl sm:text-2xl font-bold font-mono-tabular mt-1">
                 RM {analyticsStats.grossSales.toFixed(2)}
               </p>
             </div>
-            <div className="rounded-[22px] border border-black/6 dark:border-white/10 bg-white dark:bg-[#1C1C1E] p-5">
+            <div className="p-4 sm:p-5 border-b lg:border-b-0 lg:border-r border-black/6 dark:border-white/8">
               <p className="text-xs text-zinc-500">Orders Processed</p>
-              <p className="text-2xl font-bold font-mono-tabular mt-1">
+              <p className="text-xl sm:text-2xl font-bold font-mono-tabular mt-1">
                 {analyticsStats.totalOrders}
               </p>
             </div>
-            <div className="rounded-[22px] border border-black/6 dark:border-white/10 bg-white dark:bg-[#1C1C1E] p-5">
+            <div className="p-4 sm:p-5 border-r border-black/6 dark:border-white/8">
               <p className="text-xs text-zinc-500">Avg. Order Value</p>
-              <p className="text-2xl font-bold font-mono-tabular mt-1">
+              <p className="text-xl sm:text-2xl font-bold font-mono-tabular mt-1">
                 RM {analyticsStats.avgTicket.toFixed(2)}
               </p>
             </div>
-            <div className="rounded-[22px] border border-black/6 dark:border-white/10 bg-white dark:bg-[#1C1C1E] p-5">
+            <div className="p-4 sm:p-5">
               <p className="text-xs text-zinc-500">Peak Rush Hour</p>
-              <p className="text-2xl font-bold text-orange-500 font-mono-tabular mt-1 flex items-center gap-1.5">
-                <Clock className="w-5 h-5" />
+              <p className="text-xl sm:text-2xl font-bold text-brand-ink dark:text-brand-glow font-mono-tabular mt-1 flex items-center gap-1.5">
+                <Clock className="w-4 h-4 sm:w-5 sm:h-5" />
                 {analyticsStats.peak.hour}
               </p>
             </div>
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-            <div className="lg:col-span-7 rounded-[24px] border border-black/6 dark:border-white/10 bg-white dark:bg-[#1C1C1E] p-6 space-y-5">
+            <div className="lg:col-span-7 surface-card rounded-[24px] p-6 space-y-5">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2 text-sm font-semibold">
-                  <TrendingUp className="w-4 h-4 text-orange-500" />
+                  <TrendingUp className="w-4 h-4 text-brand dark:text-brand-glow" />
                   <span>{t(lang, 'peakHours')}</span>
                 </div>
                 <span className="text-xs text-zinc-500">Orders per 2h window</span>
@@ -802,11 +812,11 @@ export const CafeConsoleView: React.FC<CafeConsoleViewProps> = ({
                       <span className="text-[10px] sm:text-[11px] font-mono-tabular text-zinc-500">
                         {point.orders}
                       </span>
-                      <div className="w-full max-w-[42px] h-36 sm:h-40 flex items-end bg-zinc-100 dark:bg-[#2C2C2E] rounded-lg sm:rounded-xl overflow-hidden">
+                      <div className="w-full max-w-[42px] h-36 sm:h-40 flex items-end bg-zinc-100 dark:bg-[#242428] rounded-lg sm:rounded-xl overflow-hidden">
                         <div
                           style={{ height: `${Math.max(8, pct)}%` }}
                           className={`w-full rounded-t-lg sm:rounded-t-xl transition-all duration-300 ${
-                            isPeak ? 'bg-orange-500' : 'bg-zinc-600 dark:bg-zinc-500'
+                            isPeak ? 'bg-brand' : 'bg-slate-500 dark:bg-slate-600'
                           }`}
                         />
                       </div>
@@ -820,7 +830,7 @@ export const CafeConsoleView: React.FC<CafeConsoleViewProps> = ({
               </div>
             </div>
 
-            <div className="lg:col-span-5 rounded-[24px] border border-black/6 dark:border-white/10 bg-white dark:bg-[#1C1C1E] p-6 space-y-4">
+            <div className="lg:col-span-5 surface-card rounded-[24px] p-6 space-y-4">
               <h3 className="text-sm font-semibold">{t(lang, 'popularItems')}</h3>
               <div className="space-y-4">
                 {analyticsStats.topDishes.map((dish) => {
@@ -837,7 +847,7 @@ export const CafeConsoleView: React.FC<CafeConsoleViewProps> = ({
                       <div className="h-2 rounded-full bg-zinc-100 dark:bg-[#2C2C2E] overflow-hidden">
                         <div
                           style={{ width: `${barPct}%` }}
-                          className="h-full rounded-full bg-orange-500"
+                          className="h-full rounded-full bg-brand"
                         />
                       </div>
                     </div>

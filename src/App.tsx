@@ -1,31 +1,20 @@
 import React, { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  Bell,
   Bike,
-  Globe,
-  Moon,
   Package,
   ShoppingBag,
-  Sun,
   UtensilsCrossed,
   Wallet,
   Navigation,
   ClipboardList,
   Layers,
   BarChart3,
-  Download,
-  Plus,
   Ticket,
-  Fingerprint,
-  SlidersHorizontal,
-  X,
-  ChevronRight,
-  Maximize2,
-  Minimize2,
+  User,
+  Settings,
 } from 'lucide-react';
-import { KampusGoAppIcon, KampusGoWordmark } from './components/KampusGoBrand';
 import { UserEatView } from './components/UserEatView';
-import { LANGUAGE_LABELS, t } from './lib/i18n';
+import { t } from './lib/i18n';
 import { loadDeviceAuthState, saveDeviceAuthState, type DeviceAuthState } from './lib/deviceAuth';
 import {
   loadInitialStore,
@@ -77,6 +66,12 @@ const UserTrackView = lazy(() =>
 const CafeConsoleView = lazy(() =>
   import('./components/CafeConsoleView').then((m) => ({ default: m.CafeConsoleView }))
 );
+const ProfilePage = lazy(() =>
+  import('./components/ProfilePage').then((m) => ({ default: m.ProfilePage }))
+);
+const SettingsPage = lazy(() =>
+  import('./components/SettingsPage').then((m) => ({ default: m.SettingsPage }))
+);
 const NotificationCenter = lazy(() =>
   import('./components/NotificationCenter').then((m) => ({ default: m.NotificationCenter }))
 );
@@ -95,7 +90,7 @@ const TabFallback = () => (
     {[1, 2].map((n) => (
       <div
         key={n}
-        className="h-48 rounded-2xl border border-slate-900/8 dark:border-white/8 bg-white dark:bg-[#13181C]"
+        className="h-48 rounded-[22px] border border-black/5 dark:border-white/8 bg-white dark:bg-[#1C1C1E] animate-pulse"
       />
     ))}
   </div>
@@ -125,7 +120,6 @@ export default function App() {
     return initial.enabled && initial.requireOnAppOpen;
   });
   const [authSettingsOpen, setAuthSettingsOpen] = useState<boolean>(false);
-  const [mobilePrefsOpen, setMobilePrefsOpen] = useState<boolean>(false);
   const [pendingChallenge, setPendingChallenge] = useState<{
     label: string;
     resolve: (ok: boolean) => void;
@@ -588,7 +582,22 @@ export default function App() {
     applyLocalMutation((prev) => localClaimVoucher(prev, voucherId));
   };
 
-  const userNavItems: { id: UserTab; label: string; mobileLabel: string; icon: React.ReactNode }[] = [
+  const handleChangeModeFromSettings = useCallback((nextMode: AppMode) => {
+    setMode(nextMode);
+    if (nextMode === 'cafe') {
+      setCafeTab('settings');
+    } else {
+      setUserTab('settings');
+    }
+  }, []);
+
+  const userNavItems: {
+    id: UserTab;
+    label: string;
+    mobileLabel: string;
+    icon: React.ReactNode;
+    badge?: number;
+  }[] = [
     {
       id: 'eat',
       label: t(lang, 'navEat'),
@@ -610,7 +619,7 @@ export default function App() {
     {
       id: 'parcels',
       label: t(lang, 'navParcels'),
-      mobileLabel: t(lang, 'navParcels'),
+      mobileLabel: lang === 'en' ? 'Parcels' : t(lang, 'navParcels'),
       icon: <Package className="w-[18px] h-[18px]" />,
     },
     {
@@ -619,18 +628,70 @@ export default function App() {
       mobileLabel: lang === 'en' ? 'Track' : t(lang, 'navTrack'),
       icon: <Navigation className="w-[18px] h-[18px]" />,
     },
+    {
+      id: 'profile',
+      label: t(lang, 'navProfile'),
+      mobileLabel: t(lang, 'navProfile'),
+      icon: <User className="w-[18px] h-[18px]" />,
+      badge: unreadCount,
+    },
+    {
+      id: 'settings',
+      label: t(lang, 'navSettings'),
+      mobileLabel: t(lang, 'navSettings'),
+      icon: <Settings className="w-[18px] h-[18px]" />,
+    },
   ];
 
-  const cafeNavItems: { id: CafeTab; label: string; icon: React.ReactNode }[] = [
-    { id: 'orders', label: t(lang, 'navCafeOrders'), icon: <ClipboardList className="w-[18px] h-[18px]" /> },
-    { id: 'menu', label: t(lang, 'navCafeMenu'), icon: <Layers className="w-[18px] h-[18px]" /> },
-    { id: 'wallet', label: t(lang, 'navCafeWallet'), icon: <Wallet className="w-[18px] h-[18px]" /> },
-    { id: 'analytics', label: t(lang, 'navCafeAnalytics'), icon: <BarChart3 className="w-[18px] h-[18px]" /> },
+  const cafeNavItems: {
+    id: CafeTab;
+    label: string;
+    mobileLabel: string;
+    icon: React.ReactNode;
+    badge?: number;
+  }[] = [
+    {
+      id: 'orders',
+      label: t(lang, 'navCafeOrders'),
+      mobileLabel: t(lang, 'navCafeOrders'),
+      icon: <ClipboardList className="w-[18px] h-[18px]" />,
+    },
+    {
+      id: 'menu',
+      label: t(lang, 'navCafeMenu'),
+      mobileLabel: lang === 'en' ? 'Menu' : t(lang, 'navCafeMenu'),
+      icon: <Layers className="w-[18px] h-[18px]" />,
+    },
+    {
+      id: 'wallet',
+      label: t(lang, 'navCafeWallet'),
+      mobileLabel: t(lang, 'navCafeWallet'),
+      icon: <Wallet className="w-[18px] h-[18px]" />,
+    },
+    {
+      id: 'analytics',
+      label: t(lang, 'navCafeAnalytics'),
+      mobileLabel: t(lang, 'navCafeAnalytics'),
+      icon: <BarChart3 className="w-[18px] h-[18px]" />,
+    },
+    {
+      id: 'profile',
+      label: t(lang, 'navProfile'),
+      mobileLabel: t(lang, 'navProfile'),
+      icon: <User className="w-[18px] h-[18px]" />,
+      badge: unreadCount,
+    },
+    {
+      id: 'settings',
+      label: t(lang, 'navSettings'),
+      mobileLabel: t(lang, 'navSettings'),
+      icon: <Settings className="w-[18px] h-[18px]" />,
+    },
   ];
 
   return (
     <MapsApiKeyContext.Provider value={mapsApiKey}>
-      <div className="h-[100dvh] w-full flex flex-col overflow-hidden bg-[#F5F7FA] dark:bg-[#0D1114] text-slate-900 dark:text-slate-100">
+      <div className="h-[100dvh] w-full flex flex-col overflow-hidden bg-[#F5F7FA] dark:bg-[#0D1114] text-slate-900 dark:text-slate-50">
         {gmpQuotaExceeded && (
           <div className="shrink-0 bg-amber-50 dark:bg-amber-950/60 border-b border-amber-200 dark:border-amber-500/30 text-amber-900 dark:text-amber-200 px-4 py-2 text-xs text-center z-50">
             <span>
@@ -648,171 +709,8 @@ export default function App() {
           </div>
         )}
 
-        {/* Apple Liquid Glass Top Navigation Bar (Edge-to-Edge Full-Screen App Shell) */}
-        <header className="shrink-0 z-40 liquid-glass pt-safe">
-          <div className="w-full px-4 sm:px-6 lg:px-8 pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] h-14 flex items-center justify-between gap-3 sm:gap-6">
-            <a
-              href="#top"
-              onClick={(e) => {
-                e.preventDefault();
-                setMode('user');
-                setUserTab('eat');
-              }}
-              aria-label="KampusGo Home"
-              className="inline-flex items-center gap-2 whitespace-nowrap shrink-0"
-            >
-              <KampusGoAppIcon className="w-8 h-8 shrink-0 rounded-lg" />
-              <KampusGoWordmark className="h-6 w-auto shrink-0" />
-            </a>
-
-            {/* Segmented Mode Control */}
-            <div className="inline-flex p-1 rounded-full liquid-glass-pill shrink-0">
-              <button
-                type="button"
-                onClick={() => setMode('user')}
-                className={`px-3 sm:px-4 py-1 rounded-full text-xs font-medium transition-colors duration-150 whitespace-nowrap shrink-0 active:scale-[0.98] min-h-9 ${
-                  mode === 'user'
-                    ? 'bg-zinc-900 text-white dark:bg-white dark:text-zinc-900'
-                    : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white'
-                }`}
-              >
-                <span className="sm:hidden">Student</span>
-                <span className="hidden sm:inline">{t(lang, 'userMode')}</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setMode('cafe')}
-                className={`px-3 sm:px-4 py-1 rounded-full text-xs font-medium transition-colors duration-150 whitespace-nowrap shrink-0 active:scale-[0.98] min-h-9 ${
-                  mode === 'cafe'
-                    ? 'bg-zinc-900 text-white dark:bg-white dark:text-zinc-900'
-                    : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white'
-                }`}
-              >
-                <span className="sm:hidden">Cafe</span>
-                <span className="hidden sm:inline">{t(lang, 'cafeMode')}</span>
-              </button>
-            </div>
-
-            {/* Right Utility Controls (Uncrowded 2-button layout on mobile, expanded on sm+) */}
-            <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-              <div className="hidden lg:flex items-center gap-1.5 px-3 py-1.5 rounded-full liquid-glass-pill text-xs">
-                <Wallet className="w-3.5 h-3.5 text-brand dark:text-brand-glow" />
-                <span className="font-mono-tabular font-semibold">
-                  RM {store.studentWalletBalance.toFixed(2)}
-                </span>
-              </div>
-
-              <label className="hidden sm:inline-flex items-center gap-1 px-2.5 h-10 rounded-full liquid-glass-pill text-xs cursor-pointer">
-                <Globe className="w-3.5 h-3.5 text-zinc-500 dark:text-zinc-400" />
-                <select
-                  value={lang}
-                  onChange={(e) => setLang(e.target.value as Language)}
-                  aria-label="Select language"
-                  className="bg-transparent font-semibold focus:outline-none cursor-pointer"
-                >
-                  {(Object.keys(LANGUAGE_LABELS) as Language[]).map((code) => (
-                    <option key={code} value={code} className="bg-white dark:bg-[#1C1C1E] text-zinc-900 dark:text-white">
-                      {code.toUpperCase()}
-                    </option>
-                  ))}
-                </select>
-              </label>
-
-              <button
-                type="button"
-                onClick={() => setNotifOpen(true)}
-                aria-label={t(lang, 'notifications')}
-                className="relative inline-flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 rounded-full liquid-glass-pill text-zinc-800 dark:text-zinc-100 active:scale-95 transition-transform"
-              >
-                <Bell className="w-4 h-4" />
-                {unreadCount > 0 && (
-                  <span className="absolute -top-0.5 -right-0.5 min-w-4 h-4 px-1 rounded-full bg-brand-solid text-white text-[11px] font-medium font-mono-tabular flex items-center justify-center">
-                    {unreadCount}
-                  </span>
-                )}
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setAuthSettingsOpen(true)}
-                aria-label="Device Auth & Biometrics"
-                title={
-                  deviceAuth.enabled
-                    ? `${deviceAuth.biometricEnrolled ? deviceAuth.deviceLabel : 'Device PIN'} Active`
-                    : 'Set up Fingerprint / Face ID'
-                }
-                className="hidden sm:inline-flex items-center justify-center w-10 h-10 rounded-full liquid-glass-pill text-zinc-800 dark:text-zinc-100 active:scale-95 transition-transform"
-              >
-                <Fingerprint className={`w-4 h-4 ${deviceAuth.enabled ? 'text-emerald-600 dark:text-emerald-400' : ''}`} />
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setDarkMode((d) => !d)}
-                aria-label="Toggle dark mode"
-                className="hidden sm:inline-flex items-center justify-center w-10 h-10 rounded-full liquid-glass-pill text-zinc-800 dark:text-zinc-100 active:scale-95 transition-transform"
-              >
-                {darkMode ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
-              </button>
-
-              {canFullscreen && (
-                <button
-                  type="button"
-                  onClick={() => void handleToggleFullscreen()}
-                  aria-label={isFullscreen ? 'Exit full screen' : 'Enter full screen'}
-                  title={isFullscreen ? 'Exit Full Screen' : 'Full Screen App'}
-                  className="hidden sm:inline-flex items-center justify-center w-10 h-10 rounded-full liquid-glass-pill text-zinc-800 dark:text-zinc-100 active:scale-95 transition-transform"
-                >
-                  {isFullscreen ? (
-                    <Minimize2 className="w-4 h-4 text-brand dark:text-brand-glow" />
-                  ) : (
-                    <Maximize2 className="w-4 h-4" />
-                  )}
-                </button>
-              )}
-
-              <button
-                type="button"
-                onClick={() => setMobilePrefsOpen(true)}
-                aria-label="App Preferences"
-                className="sm:hidden inline-flex items-center justify-center w-9 h-9 rounded-full liquid-glass-pill text-zinc-800 dark:text-zinc-100 active:scale-95 transition-transform"
-              >
-                <SlidersHorizontal className="w-4 h-4" />
-              </button>
-
-              {mode === 'user' ? (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setUserTab('eat');
-                    setCartOpen(true);
-                  }}
-                  className="hidden sm:inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-brand-solid text-white text-xs font-medium hover:bg-brand-hover active:scale-[0.98] transition-[background-color,transform] duration-150 whitespace-nowrap shrink-0"
-                >
-                  <ShoppingBag className="w-4 h-4" />
-                  <span>
-                    {t(lang, 'bag')} ({cartSummary.count})
-                  </span>
-                  {cartSummary.subtotal > 0 && (
-                    <span className="font-mono-tabular">· RM {cartSummary.subtotal.toFixed(2)}</span>
-                  )}
-                </button>
-              ) : (
-                <button
-                  type="button"
-                  onClick={handleExportCsv}
-                  className="hidden sm:inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-brand-solid text-white text-xs font-medium hover:bg-brand-hover active:scale-[0.98] transition-[background-color,transform] duration-150 whitespace-nowrap shrink-0"
-                >
-                  <Download className="w-4 h-4" />
-                  <span>{t(lang, 'exportReport')}</span>
-                </button>
-              )}
-            </div>
-          </div>
-        </header>
-
-        {/* Full-Screen Scrollable Content Pane */}
-        <main className="flex-1 min-h-0 overflow-y-auto overscroll-y-contain w-full px-4 sm:px-6 lg:px-8 pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] pt-4 sm:pt-6 pb-28 sm:pb-32">
+        {/* Full-Screen Scrollable Content Pane (Top bar removed; navigation & mode selection in dock + Settings) */}
+        <main className="flex-1 min-h-0 overflow-y-auto overscroll-y-contain w-full px-4 sm:px-6 lg:px-8 pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] pt-[max(1rem,env(safe-area-inset-top))] sm:pt-6 pb-28 sm:pb-32">
           {mode === 'user' ? (
             <>
               {userTab === 'eat' && (
@@ -898,7 +796,78 @@ export default function App() {
                   />
                 </Suspense>
               )}
+
+              {userTab === 'profile' && (
+                <Suspense fallback={<TabFallback />}>
+                  <ProfilePage
+                    lang={lang}
+                    mode={mode}
+                    store={store}
+                    unreadCount={unreadCount}
+                    onTopUpWallet={handleTopUpWallet}
+                    onOpenNotifications={() => setNotifOpen(true)}
+                    onOpenSettings={() => setUserTab('settings')}
+                    onOpenVouchers={() => setUserTab('vouchers')}
+                  />
+                </Suspense>
+              )}
+
+              {userTab === 'settings' && (
+                <Suspense fallback={<TabFallback />}>
+                  <SettingsPage
+                    mode={mode}
+                    onChangeMode={handleChangeModeFromSettings}
+                    lang={lang}
+                    onChangeLang={setLang}
+                    darkMode={darkMode}
+                    onChangeDarkMode={setDarkMode}
+                    canFullscreen={canFullscreen}
+                    isFullscreen={isFullscreen}
+                    onToggleFullscreen={handleToggleFullscreen}
+                    deviceAuth={deviceAuth}
+                    onOpenDeviceAuth={() => setAuthSettingsOpen(true)}
+                    onLockNow={() => setIsAppLocked(true)}
+                    unreadCount={unreadCount}
+                    onOpenNotifications={() => setNotifOpen(true)}
+                    onExportCsv={handleExportCsv}
+                    store={store}
+                  />
+                </Suspense>
+              )}
             </>
+          ) : cafeTab === 'profile' ? (
+            <Suspense fallback={<TabFallback />}>
+              <ProfilePage
+                lang={lang}
+                mode={mode}
+                store={store}
+                unreadCount={unreadCount}
+                onTopUpWallet={handleTopUpWallet}
+                onOpenNotifications={() => setNotifOpen(true)}
+                onOpenSettings={() => setCafeTab('settings')}
+              />
+            </Suspense>
+          ) : cafeTab === 'settings' ? (
+            <Suspense fallback={<TabFallback />}>
+              <SettingsPage
+                mode={mode}
+                onChangeMode={handleChangeModeFromSettings}
+                lang={lang}
+                onChangeLang={setLang}
+                darkMode={darkMode}
+                onChangeDarkMode={setDarkMode}
+                canFullscreen={canFullscreen}
+                isFullscreen={isFullscreen}
+                onToggleFullscreen={handleToggleFullscreen}
+                deviceAuth={deviceAuth}
+                onOpenDeviceAuth={() => setAuthSettingsOpen(true)}
+                onLockNow={() => setIsAppLocked(true)}
+                unreadCount={unreadCount}
+                onOpenNotifications={() => setNotifOpen(true)}
+                onExportCsv={handleExportCsv}
+                store={store}
+              />
+            </Suspense>
           ) : (
             <Suspense fallback={<TabFallback />}>
               <CafeConsoleView
@@ -926,31 +895,40 @@ export default function App() {
         {/* Bottom-Screen Floating Liquid Glass Pill Dock */}
         <nav
           aria-label="Primary Pill Navigation"
-          className="fixed bottom-[max(0.65rem,env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 z-40 w-[calc(100%-0.75rem)] sm:w-[calc(100%-1.5rem)] max-w-[580px]"
+          className="fixed bottom-[max(0.65rem,env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 z-40 w-[calc(100%-0.75rem)] sm:w-[calc(100%-1.5rem)] max-w-[780px]"
         >
           {mode === 'user' ? (
-            <div className="rounded-full liquid-glass-dock p-1.5 flex items-center justify-between gap-1">
-              {userNavItems.map((item) => {
-                const active = userTab === item.id;
-                return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={() => setUserTab(item.id)}
-                    className={`flex-1 min-w-0 min-h-11 px-1 sm:px-2 py-1.5 rounded-full flex flex-col items-center justify-center gap-0.5 transition-colors duration-150 active:scale-[0.98] ${
-                      active
-                        ? 'bg-zinc-900 text-white dark:bg-white dark:text-zinc-900'
-                        : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white'
-                    }`}
-                  >
-                    {item.icon}
-                    <span className="text-[11px] font-medium whitespace-nowrap truncate max-w-full">
-                      <span className="sm:hidden">{item.mobileLabel}</span>
-                      <span className="hidden sm:inline">{item.label}</span>
-                    </span>
-                  </button>
-                );
-              })}
+            <div className="rounded-full liquid-glass-dock px-1.5 sm:px-2 py-1.5 flex items-center gap-0.5 sm:gap-1">
+              <div className="flex-1 min-w-0 flex items-center justify-between gap-0.5 sm:gap-1 overflow-x-auto no-scrollbar">
+                {userNavItems.map((item) => {
+                  const active = userTab === item.id;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => setUserTab(item.id)}
+                      className={`relative flex-1 min-w-[44px] sm:min-w-0 min-h-[44px] sm:min-h-[46px] px-1 sm:px-2 py-1.5 rounded-full flex flex-col items-center justify-center gap-0.5 transition-colors duration-150 active:scale-95 ${
+                        active
+                          ? 'bg-zinc-900 text-white dark:bg-white dark:text-zinc-900 shadow-xs'
+                          : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white'
+                      }`}
+                    >
+                      <span className="relative">
+                        {item.icon}
+                        {item.badge && item.badge > 0 ? (
+                          <span className="absolute -top-1 -right-1.5 min-w-[14px] h-[14px] px-0.5 rounded-full bg-brand-solid text-white text-[9px] font-semibold font-mono-tabular flex items-center justify-center">
+                            {item.badge}
+                          </span>
+                        ) : null}
+                      </span>
+                      <span className="text-[9.5px] sm:text-[10px] font-semibold tracking-tight whitespace-nowrap truncate max-w-full">
+                        <span className="sm:hidden">{item.mobileLabel}</span>
+                        <span className="hidden sm:inline">{item.label}</span>
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
 
               <button
                 type="button"
@@ -959,64 +937,42 @@ export default function App() {
                   setCartOpen(true);
                 }}
                 aria-label="Open Order Bag"
-                className="relative ml-1 w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-brand-solid text-white flex items-center justify-center shadow-sm hover:bg-brand-hover active:scale-[0.98] transition-[background-color,transform] duration-150 shrink-0"
+                className="relative ml-0.5 sm:ml-1 w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-brand-solid text-white flex items-center justify-center shadow-md shadow-brand/30 hover:bg-brand-hover active:scale-95 transition-transform shrink-0"
               >
                 <ShoppingBag className="w-5 h-5" />
                 {cartSummary.count > 0 && (
-                  <span className="absolute -top-1 -right-1 min-w-4 h-4 px-1 rounded-full bg-slate-900 dark:bg-white text-white dark:text-brand-ink text-[11px] font-medium font-mono-tabular flex items-center justify-center">
+                  <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-slate-900 dark:bg-white text-white dark:text-brand-ink text-[10px] font-semibold font-mono-tabular flex items-center justify-center shadow">
                     {cartSummary.count}
                   </span>
                 )}
               </button>
             </div>
           ) : (
-            <div className="rounded-full liquid-glass-dock p-1.5 flex items-center justify-between gap-1">
-              {cafeNavItems.slice(0, 2).map((item) => {
+            <div className="rounded-full liquid-glass-dock px-1.5 sm:px-2 py-1.5 flex items-center justify-between gap-0.5 sm:gap-1 overflow-x-auto no-scrollbar">
+              {cafeNavItems.map((item) => {
                 const active = cafeTab === item.id;
                 return (
                   <button
                     key={item.id}
                     type="button"
                     onClick={() => setCafeTab(item.id)}
-                    className={`flex-1 min-w-0 min-h-11 px-2 py-1.5 rounded-full flex flex-col items-center justify-center gap-0.5 transition-colors duration-150 active:scale-[0.98] ${
+                    className={`relative flex-1 min-w-[48px] sm:min-w-0 min-h-[44px] sm:min-h-[46px] px-1 sm:px-2 py-1.5 rounded-full flex flex-col items-center justify-center gap-0.5 transition-colors duration-150 active:scale-95 ${
                       active
-                        ? 'bg-zinc-900 text-white dark:bg-white dark:text-zinc-900'
+                        ? 'bg-zinc-900 text-white dark:bg-white dark:text-zinc-900 shadow-xs'
                         : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white'
                     }`}
                   >
-                    {item.icon}
-                    <span className="text-[11px] font-medium whitespace-nowrap truncate max-w-full">
-                      {item.label}
+                    <span className="relative">
+                      {item.icon}
+                      {item.badge && item.badge > 0 ? (
+                        <span className="absolute -top-1 -right-1.5 min-w-[14px] h-[14px] px-0.5 rounded-full bg-brand-solid text-white text-[9px] font-semibold font-mono-tabular flex items-center justify-center">
+                          {item.badge}
+                        </span>
+                      ) : null}
                     </span>
-                  </button>
-                );
-              })}
-
-              <button
-                type="button"
-                onClick={() => setCafeTab('menu')}
-                aria-label="Manage Menu"
-                className="relative mx-1 w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-brand-solid text-white flex items-center justify-center shadow-sm hover:bg-brand-hover active:scale-[0.98] transition-[background-color,transform] duration-150 shrink-0"
-              >
-                <Plus className="w-5 h-5" />
-              </button>
-
-              {cafeNavItems.slice(2, 4).map((item) => {
-                const active = cafeTab === item.id;
-                return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={() => setCafeTab(item.id)}
-                    className={`flex-1 min-w-0 min-h-11 px-2 py-1.5 rounded-full flex flex-col items-center justify-center gap-0.5 transition-colors duration-150 active:scale-[0.98] ${
-                      active
-                        ? 'bg-zinc-900 text-white dark:bg-white dark:text-zinc-900'
-                        : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white'
-                    }`}
-                  >
-                    {item.icon}
-                    <span className="text-[11px] font-medium whitespace-nowrap truncate max-w-full">
-                      {item.label}
+                    <span className="text-[9.5px] sm:text-[10px] font-semibold tracking-tight whitespace-nowrap truncate max-w-full">
+                      <span className="sm:hidden">{item.mobileLabel}</span>
+                      <span className="hidden sm:inline">{item.label}</span>
                     </span>
                   </button>
                 );
@@ -1072,156 +1028,6 @@ export default function App() {
               }}
             />
           </Suspense>
-        )}
-
-        {/* Mobile Preferences Bottom Sheet */}
-        {mobilePrefsOpen && (
-          <div
-            className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 backdrop-blur-xs sm:hidden"
-            onClick={() => setMobilePrefsOpen(false)}
-          >
-            <div
-              onClick={(e) => e.stopPropagation()}
-              className="w-full rounded-t-3xl liquid-glass-sheet p-5 pb-safe space-y-4"
-            >
-              <div className="w-10 h-1 rounded-full bg-zinc-400/50 dark:bg-white/25 mx-auto" />
-              <div className="flex items-center justify-between">
-                <h2 className="text-base font-semibold text-zinc-900 dark:text-white">Preferences</h2>
-                <button
-                  type="button"
-                  onClick={() => setMobilePrefsOpen(false)}
-                  aria-label="Close preferences"
-                  className="w-9 h-9 rounded-full bg-zinc-100 dark:bg-[#2C2C2E] flex items-center justify-center"
-                >
-                  <X className="w-4 h-4" />
-                </button>
-              </div>
-
-              <div className="rounded-2xl border border-black/8 dark:border-white/10 bg-white/70 dark:bg-white/[0.04] divide-y divide-black/6 dark:divide-white/8 overflow-hidden">
-                <div className="px-4 py-3.5 flex items-center justify-between">
-                  <div className="flex items-center gap-3">
-                    <Wallet className="w-4 h-4 text-brand dark:text-brand-glow" />
-                    <span className="text-sm font-medium">Campus Wallet</span>
-                  </div>
-                  <span className="text-sm font-semibold font-mono-tabular">
-                    RM {store.studentWalletBalance.toFixed(2)}
-                  </span>
-                </div>
-
-                <div className="px-4 py-3 flex items-center justify-between gap-3">
-                  <div className="flex items-center gap-3">
-                    {darkMode ? (
-                      <Moon className="w-4 h-4 text-zinc-400" />
-                    ) : (
-                      <Sun className="w-4 h-4 text-amber-500" />
-                    )}
-                    <span className="text-sm font-medium">Appearance</span>
-                  </div>
-                  <div className="inline-flex p-0.5 rounded-full bg-zinc-100 dark:bg-white/10">
-                    <button
-                      type="button"
-                      onClick={() => setDarkMode(false)}
-                      className={`px-3 py-1 rounded-full text-xs font-semibold transition-colors ${
-                        !darkMode
-                          ? 'bg-white text-zinc-900 shadow-xs'
-                          : 'text-zinc-500 dark:text-zinc-400'
-                      }`}
-                    >
-                      Light
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setDarkMode(true)}
-                      className={`px-3 py-1 rounded-full text-xs font-semibold transition-colors ${
-                        darkMode
-                          ? 'bg-zinc-800 text-white shadow-xs'
-                          : 'text-zinc-500'
-                      }`}
-                    >
-                      Dark
-                    </button>
-                  </div>
-                </div>
-
-                <div className="px-4 py-3 flex items-center justify-between gap-3">
-                  <div className="flex items-center gap-3">
-                    <Globe className="w-4 h-4 text-zinc-400" />
-                    <span className="text-sm font-medium">Language</span>
-                  </div>
-                  <div className="inline-flex p-0.5 rounded-full bg-zinc-100 dark:bg-white/10">
-                    {(Object.keys(LANGUAGE_LABELS) as Language[]).map((code) => (
-                      <button
-                        key={code}
-                        type="button"
-                        onClick={() => setLang(code)}
-                        className={`px-3 py-1 rounded-full text-xs font-semibold transition-colors ${
-                          lang === code
-                            ? 'bg-brand-solid text-white shadow-xs'
-                            : 'text-zinc-600 dark:text-zinc-400'
-                        }`}
-                      >
-                        {code.toUpperCase()}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                <button
-                  type="button"
-                  onClick={() => {
-                    setMobilePrefsOpen(false);
-                    setAuthSettingsOpen(true);
-                  }}
-                  className="w-full px-4 py-3.5 flex items-center justify-between text-left hover:bg-black/[0.02] dark:hover:bg-white/[0.03]"
-                >
-                  <div className="flex items-center gap-3">
-                    <Fingerprint
-                      className={`w-4 h-4 ${
-                        deviceAuth.enabled ? 'text-emerald-500' : 'text-zinc-400'
-                      }`}
-                    />
-                    <div>
-                      <p className="text-sm font-medium">Biometrics &amp; Security PIN</p>
-                      <p className="text-xs text-zinc-500 dark:text-zinc-400">
-                        {deviceAuth.enabled
-                          ? `${deviceAuth.biometricEnrolled ? deviceAuth.deviceLabel : '4-digit PIN'} active`
-                          : 'Tap to enable Face ID or Fingerprint'}
-                      </p>
-                    </div>
-                  </div>
-                  <ChevronRight className="w-4 h-4 text-zinc-400" />
-                </button>
-
-                {canFullscreen && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setMobilePrefsOpen(false);
-                      void handleToggleFullscreen();
-                    }}
-                    className="w-full px-4 py-3.5 flex items-center justify-between text-left hover:bg-black/[0.02] dark:hover:bg-white/[0.03]"
-                  >
-                    <div className="flex items-center gap-3">
-                      {isFullscreen ? (
-                        <Minimize2 className="w-4 h-4 text-brand dark:text-brand-glow" />
-                      ) : (
-                        <Maximize2 className="w-4 h-4 text-zinc-400" />
-                      )}
-                      <div>
-                        <p className="text-sm font-medium">
-                          {isFullscreen ? 'Exit Full Screen' : 'Full Screen App'}
-                        </p>
-                        <p className="text-xs text-zinc-500 dark:text-zinc-400">
-                          {isFullscreen ? 'Tap to restore browser bars' : 'Expand across entire display'}
-                        </p>
-                      </div>
-                    </div>
-                    <ChevronRight className="w-4 h-4 text-zinc-400" />
-                  </button>
-                )}
-              </div>
-            </div>
-          </div>
         )}
 
         {/* Optional App Lock Screen when requireOnAppOpen is enabled */}

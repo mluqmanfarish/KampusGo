@@ -27,14 +27,14 @@
 
   body {
     font-family: var(--font-sans);
-    letter-spacing: 0;
+    letter-spacing: -0.011em;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
 
-  h1, h2, .font-display {
+  h1, h2, h3, .font-display {
     font-family: var(--font-display);
-    letter-spacing: -0.02em;
+    letter-spacing: -0.024em;
     text-wrap: balance;
   }
 
@@ -61,67 +61,83 @@
   display: none;
 }
 
-/* Restrained Liquid Glass & Cool-Slate Surface Hierarchy */
+/* Apple Liquid Glass & Oceanic Teal Surface Hierarchy */
 .liquid-glass {
-  background: rgba(245, 247, 250, 0.86);
-  backdrop-filter: blur(20px) saturate(150%);
-  -webkit-backdrop-filter: blur(20px) saturate(150%);
-  border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+  background: rgba(248, 251, 252, 0.78);
+  backdrop-filter: blur(22px) saturate(185%);
+  -webkit-backdrop-filter: blur(22px) saturate(185%);
+  border-bottom: 1px solid rgba(10, 42, 51, 0.07);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.8),
+    0 4px 20px -6px rgba(10, 42, 51, 0.07);
 }
 
 .dark .liquid-glass {
-  background: rgba(13, 17, 20, 0.86);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(13, 19, 23, 0.78);
+  border-bottom: 1px solid rgba(34, 199, 224, 0.12);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 8px 28px -8px rgba(0, 0, 0, 0.55);
 }
 
 .liquid-glass-dock {
-  background: rgba(255, 255, 255, 0.9);
-  backdrop-filter: blur(24px) saturate(160%);
-  -webkit-backdrop-filter: blur(24px) saturate(160%);
-  border: 1px solid rgba(15, 23, 42, 0.08);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
+  background: rgba(255, 255, 255, 0.82);
+  backdrop-filter: blur(26px) saturate(190%);
+  -webkit-backdrop-filter: blur(26px) saturate(190%);
+  border: 1px solid rgba(10, 42, 51, 0.09);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 16px 38px -10px rgba(11, 60, 72, 0.16);
 }
 
 .dark .liquid-glass-dock {
-  background: rgba(19, 24, 28, 0.9);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+  background: rgba(16, 23, 28, 0.82);
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 18px 42px -10px rgba(0, 0, 0, 0.7);
 }
 
 .liquid-glass-sheet {
-  background: rgba(255, 255, 255, 0.96);
-  backdrop-filter: blur(24px) saturate(160%);
-  -webkit-backdrop-filter: blur(24px) saturate(160%);
-  border: 1px solid rgba(15, 23, 42, 0.08);
-  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.12);
+  background: rgba(255, 255, 255, 0.9);
+  backdrop-filter: blur(28px) saturate(185%);
+  -webkit-backdrop-filter: blur(28px) saturate(185%);
+  border: 1px solid rgba(10, 42, 51, 0.09);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 24px 56px -14px rgba(10, 42, 51, 0.22);
 }
 
 .dark .liquid-glass-sheet {
-  background: rgba(19, 24, 28, 0.96);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.65);
+  background: rgba(16, 23, 27, 0.9);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 28px 64px -14px rgba(0, 0, 0, 0.75);
 }
 
 .liquid-glass-pill {
-  background: rgba(255, 255, 255, 0.8);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(15, 23, 42, 0.08);
+  background: rgba(255, 255, 255, 0.65);
+  backdrop-filter: blur(14px) saturate(160%);
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+  border: 1px solid rgba(10, 42, 51, 0.07);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.72);
 }
 
 .dark .liquid-glass-pill {
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.09);
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
 }
 
 .surface-card {
   background: #ffffff;
-  border: 1px solid rgba(15, 23, 42, 0.08);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+  border: 1px solid rgba(10, 42, 51, 0.08);
+  box-shadow: 0 2px 12px -4px rgba(10, 42, 51, 0.06);
 }
 
 .dark .surface-card {
-  background: #13181C;
+  background: #141A1E;
   border: 1px solid rgba(255, 255, 255, 0.08);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
 }
@@ -174,6 +190,8 @@
   .invoice-modal-shell,
   .invoice-scroll-wrap {
     position: static !important;
+    display: block !important;
+    height: auto !important;
     overflow: visible !important;
     background: #ffffff !important;
     padding: 0 !important;
@@ -185,13 +203,18 @@
   }
 
   .invoice-print-sheet {
-    position: fixed !important;
-    inset: 0 !important;
+    position: static !important;
     width: 100% !important;
     max-width: 100% !important;
+    margin: 0 !important;
     border-radius: 0 !important;
     border: none !important;
     box-shadow: none !important;
+  }
+
+  .invoice-print-sheet tr {
+    break-inside: avoid;
+    page-break-inside: avoid;
   }
 
   .no-print {

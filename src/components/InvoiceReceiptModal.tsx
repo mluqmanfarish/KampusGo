@@ -4,6 +4,7 @@ import { Download, Printer, X, FileCheck2, FileDown } from 'lucide-react';
 import {
   downloadInvoicePdf,
   downloadInvoicePng,
+  estimateInvoicePageCount,
   formatInvoiceTimestamp,
   formatMyrAmount,
   type InvoiceData,
@@ -70,6 +71,11 @@ export const InvoiceReceiptModal: React.FC<InvoiceReceiptModalProps> = ({
     });
   }, [invoice]);
 
+  const pageCount = useMemo(() => {
+    if (!invoice) return 1;
+    return estimateInvoicePageCount(invoice);
+  }, [invoice]);
+
   if (!invoice) return null;
 
   const handleDownloadPdf = async () => {
@@ -79,7 +85,7 @@ export const InvoiceReceiptModal: React.FC<InvoiceReceiptModalProps> = ({
       await downloadInvoicePdf(invoice);
       setExportNote({
         type: 'ok',
-        text: `Downloaded KampusGo-Invoice-${invoice.transactionId}.pdf`,
+        text: `Downloaded ${pageCount > 1 ? `${pageCount}-page ` : ''}KampusGo-Invoice-${invoice.transactionId}.pdf`,
       });
     } catch {
       setExportNote({
@@ -98,7 +104,7 @@ export const InvoiceReceiptModal: React.FC<InvoiceReceiptModalProps> = ({
       await downloadInvoicePng(invoice);
       setExportNote({
         type: 'ok',
-        text: `Downloaded KampusGo-Invoice-${invoice.transactionId}.png`,
+        text: `Downloaded ${pageCount > 1 ? `${pageCount}-page stitched ` : ''}KampusGo-Invoice-${invoice.transactionId}.png`,
       });
     } catch {
       setExportNote({
@@ -131,7 +137,7 @@ export const InvoiceReceiptModal: React.FC<InvoiceReceiptModalProps> = ({
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-2xl max-h-[94dvh] flex flex-col rounded-t-3xl sm:rounded-3xl liquid-glass-sheet overflow-hidden invoice-modal-shell"
+        className="w-full max-w-2xl max-h-[94dvh] flex flex-col rounded-t-[28px] sm:rounded-[28px] liquid-glass-sheet overflow-hidden invoice-modal-shell"
       >
         {/* Modal Action Toolbar (Hidden when printing) */}
         <div className="no-print shrink-0 px-4 sm:px-6 py-3.5 border-b border-black/8 dark:border-white/10 flex flex-wrap items-center justify-between gap-2.5">
@@ -140,6 +146,11 @@ export const InvoiceReceiptModal: React.FC<InvoiceReceiptModalProps> = ({
             <span className="text-xs sm:text-sm font-semibold text-zinc-900 dark:text-white truncate font-mono-tabular">
               Invoice · {invoice.transactionId}
             </span>
+            {pageCount > 1 && (
+              <span className="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full bg-brand/12 text-brand-ink dark:text-brand-glow text-[11px] font-semibold shrink-0">
+                {pageCount} A4 pages
+              </span>
+            )}
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
@@ -147,7 +158,7 @@ export const InvoiceReceiptModal: React.FC<InvoiceReceiptModalProps> = ({
               type="button"
               disabled={exporting !== null}
               onClick={() => void handleDownloadPdf()}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-brand-solid text-white text-xs font-semibold hover:bg-brand-hover transition-colors disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-brand-solid text-white text-xs font-semibold hover:bg-brand-hover active:scale-95 transition-colors disabled:opacity-50"
             >
               <FileDown className="w-3.5 h-3.5" />
               <span>{exporting === 'pdf' ? 'Generating PDF' : 'Download PDF'}</span>
@@ -157,7 +168,7 @@ export const InvoiceReceiptModal: React.FC<InvoiceReceiptModalProps> = ({
               type="button"
               disabled={exporting !== null}
               onClick={() => void handleDownloadPng()}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 text-xs font-semibold hover:opacity-90 transition-colors disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 text-xs font-semibold hover:opacity-90 active:scale-95 transition-opacity disabled:opacity-50"
             >
               <Download className="w-3.5 h-3.5" />
               <span className="hidden sm:inline">{exporting === 'png' ? 'Saving' : 'PNG'}</span>
@@ -200,8 +211,15 @@ export const InvoiceReceiptModal: React.FC<InvoiceReceiptModalProps> = ({
         <div className="flex-1 min-h-0 overflow-y-auto p-3 sm:p-5 bg-slate-200/70 dark:bg-black/40 invoice-scroll-wrap">
           <article className="invoice-print-sheet bg-white text-slate-900 rounded-xl sm:rounded-2xl shadow-xl border border-slate-200/80 overflow-hidden mx-auto max-w-[680px]">
             {/* Top Header Area */}
-            <div className="px-6 sm:px-10 pt-6 sm:pt-8 pb-6 sm:pb-7 space-y-6">
-              <div className="flex justify-end">
+            <div className="px-5 sm:px-10 pt-6 sm:pt-8 pb-6 sm:pb-7 space-y-6">
+              <div className="flex items-center justify-between gap-3">
+                {pageCount > 1 ? (
+                  <span className="no-print text-[11px] font-semibold text-[#0D8BA0] bg-[#12A5BC]/10 px-2.5 py-1 rounded-full">
+                    Exports as {pageCount} A4 pages
+                  </span>
+                ) : (
+                  <span />
+                )}
                 <img
                   src="/assets/aistudio/output-smallpngtools__1__073ff4b4.png"
                   alt="KampusGo"
@@ -232,32 +250,34 @@ export const InvoiceReceiptModal: React.FC<InvoiceReceiptModalProps> = ({
                 background: 'linear-gradient(115deg, #00778F 0%, #12A5BC 54%, #00566B 100%)',
               }}
             >
-              <div className="px-6 sm:px-10 pb-4 sm:pb-5">
+              <div className="px-5 sm:px-10 pb-4 sm:pb-5 min-w-0">
                 <p className="text-[10px] sm:text-[11px] font-medium uppercase tracking-wider text-white/85">
                   FROM
                 </p>
-                <p className="text-base sm:text-xl font-bold uppercase tracking-tight mt-0.5 break-words">
+                <p className="text-base sm:text-xl font-bold uppercase tracking-tight mt-0.5 [overflow-wrap:anywhere]">
                   {invoice.fromLabel}
                 </p>
                 {invoice.fromSublabel && (
-                  <p className="text-xs text-white/85 mt-0.5">{invoice.fromSublabel}</p>
+                  <p className="text-xs text-white/85 mt-0.5 [overflow-wrap:anywhere]">
+                    {invoice.fromSublabel}
+                  </p>
                 )}
               </div>
 
-              <div className="flex items-center pr-6 sm:pr-10">
+              <div className="flex items-center pr-5 sm:pr-10">
                 <div className="h-[1.5px] flex-1 bg-white/95" />
                 <div className="w-2 h-2 bg-white rotate-45 shrink-0" />
               </div>
 
-              <div className="px-6 sm:px-10 pt-4 sm:pt-5">
+              <div className="px-5 sm:px-10 pt-4 sm:pt-5 min-w-0">
                 <p className="text-[10px] sm:text-[11px] font-medium uppercase tracking-wider text-white/85">
                   TO
                 </p>
-                <p className="text-base sm:text-xl font-bold uppercase tracking-tight mt-0.5 break-words">
+                <p className="text-base sm:text-xl font-bold uppercase tracking-tight mt-0.5 [overflow-wrap:anywhere]">
                   {invoice.toLabel}
                 </p>
                 {invoice.toAccountNumber && (
-                  <p className="text-sm sm:text-base font-medium font-mono-tabular tracking-wide text-white/95 mt-0.5">
+                  <p className="text-sm sm:text-base font-medium font-mono-tabular tracking-wide text-white/95 mt-0.5 [overflow-wrap:anywhere]">
                     {invoice.toAccountNumber}
                   </p>
                 )}
@@ -265,13 +285,13 @@ export const InvoiceReceiptModal: React.FC<InvoiceReceiptModalProps> = ({
             </div>
 
             {/* Line Items Table */}
-            <div className="px-6 sm:px-10 pt-7 pb-10 sm:pb-16 min-h-[190px] sm:min-h-[240px]">
-              <table className="w-full text-left border-collapse">
+            <div className="px-5 sm:px-10 pt-7 pb-10 sm:pb-14 min-h-[180px] sm:min-h-[220px]">
+              <table className="w-full text-left border-collapse table-fixed">
                 <thead>
                   <tr className="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-[#0D8BA0]">
-                    <th className="pb-3 w-12 sm:w-16 text-center font-bold">NO</th>
-                    <th className="pb-3 w-28 sm:w-36 text-center font-bold">AMOUNT</th>
-                    <th className="pb-3 pl-3 sm:pl-6 font-bold">DESCRIPTION</th>
+                    <th className="pb-3 w-10 sm:w-14 text-center font-bold">NO</th>
+                    <th className="pb-3 w-24 sm:w-32 text-center font-bold">AMOUNT</th>
+                    <th className="pb-3 pl-2 sm:pl-5 font-bold">DESCRIPTION</th>
                   </tr>
                 </thead>
                 <tbody className="text-xs sm:text-sm font-medium text-[#0D8BA0] tabular-nums">
@@ -279,7 +299,7 @@ export const InvoiceReceiptModal: React.FC<InvoiceReceiptModalProps> = ({
                     <tr key={`${item.no}-${item.description}`}>
                       <td className="py-2 text-center align-top">{item.no}</td>
                       <td
-                        className={`py-2 text-center align-top whitespace-nowrap ${
+                        className={`py-2 text-center align-top break-words ${
                           item.amount < 0 ? 'text-emerald-600' : ''
                         }`}
                       >
@@ -287,7 +307,7 @@ export const InvoiceReceiptModal: React.FC<InvoiceReceiptModalProps> = ({
                           ? `-${formatMyrAmount(Math.abs(item.amount), currency)}`
                           : formatMyrAmount(item.amount, currency)}
                       </td>
-                      <td className="py-2 pl-3 sm:pl-6 align-top uppercase tracking-tight">
+                      <td className="py-2 pl-2 sm:pl-5 align-top uppercase tracking-tight [overflow-wrap:anywhere]">
                         {item.description}
                       </td>
                     </tr>
@@ -297,7 +317,7 @@ export const InvoiceReceiptModal: React.FC<InvoiceReceiptModalProps> = ({
             </div>
 
             {/* Bottom Divider ◆───────◆ */}
-            <div className="px-6 sm:px-10">
+            <div className="px-5 sm:px-10">
               <div className="flex items-center">
                 <div className="w-2 h-2 bg-[#12A5BC] rotate-45 shrink-0" />
                 <div className="h-[1.5px] flex-1 bg-[#12A5BC]" />
@@ -306,22 +326,22 @@ export const InvoiceReceiptModal: React.FC<InvoiceReceiptModalProps> = ({
             </div>
 
             {/* Total Amount + Transaction ID + QR */}
-            <div className="px-6 sm:px-10 pt-5 pb-6 flex flex-col sm:flex-row sm:items-start justify-between gap-6">
-              <div>
+            <div className="px-5 sm:px-10 pt-5 pb-6 flex flex-col sm:flex-row sm:items-start justify-between gap-6">
+              <div className="min-w-0">
                 <p className="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-[#0D8BA0]">
                   TOTAL AMOUNT
                 </p>
-                <p className="text-3xl sm:text-[42px] font-normal tracking-tight text-[#12A5BC] leading-tight mt-1 tabular-nums">
+                <p className="text-3xl sm:text-[42px] font-normal tracking-tight text-[#12A5BC] leading-tight mt-1 tabular-nums break-words">
                   {formatMyrAmount(invoice.totalAmount, currency)}
                 </p>
               </div>
 
-              <div className="flex items-start justify-between sm:justify-end gap-4">
-                <div className="sm:text-right">
+              <div className="flex items-start justify-between sm:justify-end gap-4 min-w-0">
+                <div className="sm:text-right min-w-0">
                   <p className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-[#0D8BA0]">
                     TRANSACTION ID
                   </p>
-                  <p className="text-xs sm:text-sm font-medium text-[#0D8BA0] font-mono-tabular mt-0.5">
+                  <p className="text-xs sm:text-sm font-medium text-[#0D8BA0] font-mono-tabular mt-0.5 [overflow-wrap:anywhere]">
                     {invoice.transactionId}
                   </p>
                 </div>
@@ -331,8 +351,8 @@ export const InvoiceReceiptModal: React.FC<InvoiceReceiptModalProps> = ({
             </div>
 
             {/* Footer Note + Collaboration Crest */}
-            <div className="px-6 sm:px-10 pb-6 sm:pb-8 pt-2 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-              <p className="text-[11px] font-medium text-[#0D8BA0]">
+            <div className="px-5 sm:px-10 pb-6 sm:pb-8 pt-2 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+              <p className="text-[11px] font-medium text-[#0D8BA0] [overflow-wrap:anywhere] max-w-md">
                 {invoice.note || 'Note: This invoice is computer generated and no signature required.'}
               </p>
 

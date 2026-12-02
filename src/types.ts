@@ -1,6 +1,6 @@
 export type AppMode = 'user' | 'cafe';
-export type UserTab = 'eat' | 'deliver' | 'vouchers' | 'parcels' | 'track';
-export type CafeTab = 'orders' | 'menu' | 'wallet' | 'analytics';
+export type UserTab = 'eat' | 'deliver' | 'vouchers' | 'parcels' | 'track' | 'profile' | 'settings';
+export type CafeTab = 'orders' | 'menu' | 'wallet' | 'analytics' | 'profile' | 'settings';
 export type Language = 'en' | 'ms' | 'zh' | 'es';
 
 export type OrderStatus =

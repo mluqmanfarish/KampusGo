@@ -28,6 +28,8 @@ interface SettingsPageProps {
   onChangeDarkMode: (dark: boolean) => void;
   canFullscreen: boolean;
   isFullscreen: boolean;
+  autoFullscreen: boolean;
+  onChangeAutoFullscreen: (enabled: boolean) => void;
   onToggleFullscreen: () => Promise<void>;
   deviceAuth: DeviceAuthState;
   onOpenDeviceAuth: () => void;
@@ -47,6 +49,8 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
   onChangeDarkMode,
   canFullscreen,
   isFullscreen,
+  autoFullscreen,
+  onChangeAutoFullscreen,
   onToggleFullscreen,
   deviceAuth,
   onOpenDeviceAuth,
@@ -57,7 +61,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
   store,
 }) => {
   return (
-    <div className="max-w-4xl mx-auto space-y-6">
+    <div className="max-w-5xl mx-auto space-y-6">
       {/* Page Title Header */}
       <div className="flex items-center gap-3">
         <KampusGoAppIcon className="w-10 h-10 rounded-xl shadow-xs shrink-0" />
@@ -239,33 +243,49 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
           </div>
         </div>
 
-        {/* Full Screen */}
-        {canFullscreen && (
-          <button
-            type="button"
-            onClick={() => void onToggleFullscreen()}
-            className="w-full px-5 py-4 flex items-center justify-between text-left hover:bg-black/[0.02] dark:hover:bg-white/[0.03] transition-colors"
-          >
-            <div className="flex items-center gap-3">
-              {isFullscreen ? (
-                <Minimize2 className="w-4.5 h-4.5 text-brand dark:text-brand-glow" />
-              ) : (
-                <Maximize2 className="w-4.5 h-4.5 text-zinc-500 dark:text-zinc-400" />
-              )}
-              <div>
-                <p className="text-sm font-semibold text-zinc-900 dark:text-white">
-                  {isFullscreen ? 'Exit Full Screen' : 'Full Screen App'}
-                </p>
-                <p className="text-xs text-zinc-500 dark:text-zinc-400">
-                  {isFullscreen
-                    ? 'Restore browser chrome and toolbars'
-                    : 'Expand KampusGo edge-to-edge across the display'}
-                </p>
-              </div>
+        {/* Full Screen by Default */}
+        <div className="px-5 py-4 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            {isFullscreen ? (
+              <Minimize2 className="w-4.5 h-4.5 text-brand dark:text-brand-glow" />
+            ) : (
+              <Maximize2 className="w-4.5 h-4.5 text-zinc-500 dark:text-zinc-400" />
+            )}
+            <div>
+              <p className="text-sm font-semibold text-zinc-900 dark:text-white">
+                Full Screen Mode
+              </p>
+              <p className="text-xs text-zinc-500 dark:text-zinc-400">
+                {autoFullscreen
+                  ? 'Full screen by default is active across the workspace'
+                  : 'Standard framed view — toggle to expand edge-to-edge'}
+              </p>
             </div>
-            <ChevronRight className="w-4 h-4 text-zinc-400 shrink-0" />
-          </button>
-        )}
+          </div>
+
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => onChangeAutoFullscreen(!autoFullscreen)}
+              className={`px-3 py-1.5 rounded-full text-xs font-semibold transition-colors ${
+                autoFullscreen
+                  ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'
+                  : 'bg-zinc-100 dark:bg-white/[0.07] text-zinc-600 dark:text-zinc-300'
+              }`}
+            >
+              {autoFullscreen ? 'Default: On' : 'Default: Off'}
+            </button>
+            {canFullscreen && (
+              <button
+                type="button"
+                onClick={() => void onToggleFullscreen()}
+                className="px-3.5 py-1.5 rounded-full bg-brand-solid text-white text-xs font-semibold hover:bg-brand-hover"
+              >
+                {isFullscreen ? 'Exit Full Screen' : 'Enter Now'}
+              </button>
+            )}
+          </div>
+        </div>
 
         {/* Security & Biometrics */}
         <div className="px-5 py-4 flex flex-wrap items-center justify-between gap-3">

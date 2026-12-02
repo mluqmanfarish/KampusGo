@@ -1,5 +1,6 @@
 import React, { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
+  Bell,
   Bike,
   Package,
   ShoppingBag,
@@ -12,7 +13,12 @@ import {
   Ticket,
   User,
   Settings,
+  PanelLeftClose,
+  PanelLeftOpen,
+  Maximize2,
+  Minimize2,
 } from 'lucide-react';
+import { KampusGoAppIcon, KampusGoWordmark } from './components/KampusGoBrand';
 import { UserEatView } from './components/UserEatView';
 import { t } from './lib/i18n';
 import { loadDeviceAuthState, saveDeviceAuthState, type DeviceAuthState } from './lib/deviceAuth';
@@ -125,11 +131,46 @@ export default function App() {
     resolve: (ok: boolean) => void;
   } | null>(null);
   const [isFullscreen, setIsFullscreen] = useState<boolean>(false);
+  const [autoFullscreen, setAutoFullscreen] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return true;
+    try {
+      const saved = window.localStorage.getItem('kampusgo_fullscreen_default_v1');
+      return saved === null ? true : saved === 'true';
+    } catch {
+      return true;
+    }
+  });
+  const [sidebarOpen, setSidebarOpen] = useState<boolean>(false);
   const apiAvailableRef = useRef<boolean>(false);
 
   const canFullscreen =
     typeof document !== 'undefined' &&
     Boolean(document.fullscreenEnabled || (document as Document & { webkitFullscreenEnabled?: boolean }).webkitFullscreenEnabled);
+
+  const updateAutoFullscreen = useCallback((enabled: boolean) => {
+    setAutoFullscreen(enabled);
+    try {
+      window.localStorage.setItem('kampusgo_fullscreen_default_v1', String(enabled));
+    } catch {
+      // Ignore storage quota issues
+    }
+  }, []);
+
+  const enterFullscreenSafe = useCallback(async () => {
+    try {
+      const doc = document as Document & {
+        webkitFullscreenElement?: Element | null;
+      };
+      const el = document.documentElement as HTMLElement & {
+        webkitRequestFullscreen?: () => Promise<void>;
+      };
+      if (document.fullscreenElement || doc.webkitFullscreenElement) return;
+      if (el.requestFullscreen) await el.requestFullscreen();
+      else if (el.webkitRequestFullscreen) await el.webkitRequestFullscreen();
+    } catch {
+      // Ignore if host iframe or browser blocks programmatic Fullscreen; full-viewport 100dvh shell remains active
+    }
+  }, []);
 
   const handleToggleFullscreen = useCallback(async () => {
     try {
@@ -142,16 +183,18 @@ export default function App() {
       };
       const active = Boolean(document.fullscreenElement || doc.webkitFullscreenElement);
       if (active) {
+        updateAutoFullscreen(false);
         if (document.exitFullscreen) await document.exitFullscreen();
         else if (doc.webkitExitFullscreen) await doc.webkitExitFullscreen();
       } else {
+        updateAutoFullscreen(true);
         if (el.requestFullscreen) await el.requestFullscreen();
         else if (el.webkitRequestFullscreen) await el.webkitRequestFullscreen();
       }
     } catch {
       // Ignore if host iframe blocks native Fullscreen API; full-viewport shell remains active
     }
-  }, []);
+  }, [updateAutoFullscreen]);
 
   useEffect(() => {
     const syncFullscreen = () => {
@@ -165,6 +208,33 @@ export default function App() {
       document.removeEventListener('webkitfullscreenchange', syncFullscreen);
     };
   }, []);
+
+  useEffect(() => {
+    if (!autoFullscreen || !canFullscreen) return;
+    void enterFullscreenSafe();
+
+    const onFirstInteraction = () => {
+      void enterFullscreenSafe();
+      window.removeEventListener('pointerdown', onFirstInteraction, true);
+      window.removeEventListener('keydown', onFirstInteraction, true);
+    };
+    window.addEventListener('pointerdown', onFirstInteraction, { capture: true, passive: true });
+    window.addEventListener('keydown', onFirstInteraction, { capture: true, passive: true });
+
+    return () => {
+      window.removeEventListener('pointerdown', onFirstInteraction, true);
+      window.removeEventListener('keydown', onFirstInteraction, true);
+    };
+  }, [autoFullscreen, canFullscreen, enterFullscreenSafe]);
+
+  useEffect(() => {
+    if (!sidebarOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setSidebarOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [sidebarOpen]);
 
   const updateDeviceAuth = useCallback((next: DeviceAuthState) => {
     setDeviceAuth(next);
@@ -689,6 +759,182 @@ export default function App() {
     },
   ];
 
+  const primaryUserItems = userNavItems.slice(0, 5);
+  const utilityUserItems = userNavItems.slice(5);
+  const primaryCafeItems = cafeNavItems.slice(0, 4);
+  const utilityCafeItems = cafeNavItems.slice(4);
+
+  const renderSidebarNavContent = () => (
+    <>
+      {/* Sidebar Brand & Close Button */}
+      <div className="shrink-0 px-3 pt-[max(0.85rem,env(safe-area-inset-top))] pb-3 border-b border-black/6 dark:border-white/8 flex items-center justify-between gap-2">
+        <button
+          type="button"
+          onClick={() => {
+            if (mode === 'user') setUserTab('eat');
+            else setCafeTab('orders');
+            setSidebarOpen(false);
+          }}
+          aria-label="KampusGo Home"
+          title="KampusGo"
+          className="inline-flex items-center gap-2.5 min-w-0 rounded-xl p-1 hover:bg-black/[0.04] dark:hover:bg-white/[0.06] transition-colors"
+        >
+          <KampusGoAppIcon className="w-8 h-8 rounded-[9px] shadow-xs shrink-0" />
+          <KampusGoWordmark className="h-[22px] w-auto shrink-0" />
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setSidebarOpen(false)}
+          aria-label="Hide sidebar"
+          title="Hide sidebar"
+          className="w-9 h-9 rounded-xl flex items-center justify-center text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white hover:bg-black/[0.05] dark:hover:bg-white/[0.07] transition-colors shrink-0"
+        >
+          <PanelLeftClose className="w-4 h-4" />
+        </button>
+      </div>
+
+      {/* Primary Sidebar Navigation Items */}
+      <nav
+        aria-label="Primary Sidebar Navigation"
+        className="flex-1 min-h-0 overflow-y-auto no-scrollbar px-2.5 py-3 space-y-1"
+      >
+        {(mode === 'user' ? primaryUserItems : primaryCafeItems).map((item) => {
+          const active = mode === 'user' ? userTab === item.id : cafeTab === item.id;
+          return (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => {
+                if (mode === 'user') setUserTab(item.id as UserTab);
+                else setCafeTab(item.id as CafeTab);
+                setSidebarOpen(false);
+              }}
+              className={`w-full min-h-[44px] px-3 gap-3 rounded-xl flex items-center justify-start transition-colors duration-150 active:scale-[0.98] ${
+                active
+                  ? 'bg-zinc-900 text-white dark:bg-white dark:text-zinc-900 shadow-xs'
+                  : 'text-zinc-600 dark:text-zinc-400 hover:bg-black/[0.04] dark:hover:bg-white/[0.06] hover:text-zinc-900 dark:hover:text-white'
+              }`}
+            >
+              <span className="relative shrink-0">{item.icon}</span>
+              <span className="text-[13px] font-medium whitespace-nowrap truncate">
+                {item.label}
+              </span>
+            </button>
+          );
+        })}
+
+        <div className="my-2.5 border-t border-black/6 dark:border-white/8" />
+
+        {(mode === 'user' ? utilityUserItems : utilityCafeItems).map((item) => {
+          const active = mode === 'user' ? userTab === item.id : cafeTab === item.id;
+          return (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => {
+                if (mode === 'user') setUserTab(item.id as UserTab);
+                else setCafeTab(item.id as CafeTab);
+                setSidebarOpen(false);
+              }}
+              className={`w-full min-h-[44px] px-3 gap-3 rounded-xl flex items-center justify-between transition-colors duration-150 active:scale-[0.98] ${
+                active
+                  ? 'bg-zinc-900 text-white dark:bg-white dark:text-zinc-900 shadow-xs'
+                  : 'text-zinc-600 dark:text-zinc-400 hover:bg-black/[0.04] dark:hover:bg-white/[0.06] hover:text-zinc-900 dark:hover:text-white'
+              }`}
+            >
+              <span className="flex items-center min-w-0 gap-3">
+                <span className="relative shrink-0">{item.icon}</span>
+                <span className="text-[13px] font-medium whitespace-nowrap truncate">
+                  {item.label}
+                </span>
+              </span>
+
+              {item.badge && item.badge > 0 ? (
+                <span
+                  className={`min-w-[20px] h-5 px-1.5 rounded-full text-[11px] font-semibold font-mono-tabular flex items-center justify-center shrink-0 ${
+                    active
+                      ? 'bg-brand-solid text-white'
+                      : 'bg-brand/15 text-brand-ink dark:text-brand-glow'
+                  }`}
+                >
+                  {item.badge}
+                </span>
+              ) : null}
+            </button>
+          );
+        })}
+      </nav>
+
+      {/* Sidebar Bottom Utility & Action Area */}
+      <div className="shrink-0 p-2.5 pb-[max(0.85rem,env(safe-area-inset-bottom))] border-t border-black/6 dark:border-white/8 space-y-2">
+        {mode === 'user' && (
+          <button
+            type="button"
+            onClick={() => {
+              setUserTab('eat');
+              setCartOpen(true);
+              setSidebarOpen(false);
+            }}
+            aria-label="Open Order Bag"
+            className="w-full min-h-[44px] px-3 rounded-xl bg-brand-solid text-white hover:bg-brand-hover active:scale-[0.98] transition-colors flex items-center justify-between gap-2 shadow-xs"
+          >
+            <span className="flex items-center gap-2.5">
+              <ShoppingBag className="w-[18px] h-[18px] shrink-0" />
+              <span className="text-[13px] font-semibold whitespace-nowrap">
+                {t(lang, 'bag')} ({cartSummary.count})
+              </span>
+            </span>
+
+            {cartSummary.subtotal > 0 && (
+              <span className="text-xs font-mono-tabular font-semibold">
+                RM {cartSummary.subtotal.toFixed(2)}
+              </span>
+            )}
+          </button>
+        )}
+
+        <div className="flex items-center justify-between gap-1.5">
+          <button
+            type="button"
+            onClick={() => {
+              setNotifOpen(true);
+              setSidebarOpen(false);
+            }}
+            aria-label={t(lang, 'notifications')}
+            className="relative flex-1 min-h-[38px] px-2.5 rounded-xl text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white hover:bg-black/[0.04] dark:hover:bg-white/[0.06] transition-colors flex items-center justify-center gap-2"
+          >
+            <span className="relative">
+              <Bell className="w-4 h-4" />
+              {unreadCount > 0 && (
+                <span className="absolute -top-1 -right-1.5 min-w-[13px] h-[13px] px-0.5 rounded-full bg-brand-solid text-white text-[8.5px] font-semibold font-mono-tabular flex items-center justify-center">
+                  {unreadCount}
+                </span>
+              )}
+            </span>
+            <span className="text-xs font-medium whitespace-nowrap truncate">Alerts</span>
+          </button>
+
+          {canFullscreen && (
+            <button
+              type="button"
+              onClick={() => void handleToggleFullscreen()}
+              aria-label={isFullscreen ? 'Exit full screen' : 'Enter full screen'}
+              title={isFullscreen ? 'Exit Full Screen' : 'Full Screen App'}
+              className="w-10 min-h-[38px] rounded-xl text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white hover:bg-black/[0.04] dark:hover:bg-white/[0.06] transition-colors flex items-center justify-center shrink-0"
+            >
+              {isFullscreen ? (
+                <Minimize2 className="w-4 h-4 text-brand dark:text-brand-glow" />
+              ) : (
+                <Maximize2 className="w-4 h-4" />
+              )}
+            </button>
+          )}
+        </div>
+      </div>
+    </>
+  );
+
   return (
     <MapsApiKeyContext.Provider value={mapsApiKey}>
       <div className="h-[100dvh] w-full flex flex-col overflow-hidden bg-[#F5F7FA] dark:bg-[#0D1114] text-slate-900 dark:text-slate-50">
@@ -709,277 +955,265 @@ export default function App() {
           </div>
         )}
 
-        {/* Full-Screen Scrollable Content Pane (Top bar removed; navigation & mode selection in dock + Settings) */}
-        <main className="flex-1 min-h-0 overflow-y-auto overscroll-y-contain w-full px-4 sm:px-6 lg:px-8 pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] pt-[max(1rem,env(safe-area-inset-top))] sm:pt-6 pb-28 sm:pb-32">
-          {mode === 'user' ? (
-            <>
-              {userTab === 'eat' && (
-                <UserEatView
+        {/* Full-Screen Canvas with Hidden Left Sidebar Triggered by Button */}
+        <div className="flex-1 min-h-0 flex w-full overflow-hidden relative">
+          {/* Floating Sidebar Toggle Button (Shown when sidebar is hidden) */}
+          {!sidebarOpen && (
+            <button
+              type="button"
+              onClick={() => setSidebarOpen(true)}
+              aria-label="Open navigation sidebar"
+              title="Open menu"
+              className="fixed top-[max(0.85rem,env(safe-area-inset-top))] left-[max(0.85rem,env(safe-area-inset-left))] z-40 min-h-[44px] px-2.5 rounded-2xl liquid-glass-dock flex items-center gap-2 text-zinc-800 dark:text-zinc-100 hover:scale-[1.02] active:scale-95 transition-transform"
+            >
+              <KampusGoAppIcon className="w-6 h-6 rounded-[7px] shrink-0" />
+              <PanelLeftOpen className="w-4 h-4 text-zinc-600 dark:text-zinc-300 shrink-0" />
+              {unreadCount > 0 && (
+                <span className="min-w-[18px] h-[18px] px-1 rounded-full bg-brand-solid text-white text-[10px] font-semibold font-mono-tabular flex items-center justify-center">
+                  {unreadCount}
+                </span>
+              )}
+            </button>
+          )}
+
+          {/* Quick Bag FAB (Appears only when items are in bag while sidebar is hidden) */}
+          {!sidebarOpen && mode === 'user' && cartSummary.count > 0 && (
+            <button
+              type="button"
+              onClick={() => {
+                setUserTab('eat');
+                setCartOpen(true);
+              }}
+              aria-label="Open Order Bag"
+              className="fixed bottom-[max(1rem,env(safe-area-inset-bottom))] right-[max(1rem,env(safe-area-inset-right))] z-40 min-h-[46px] px-4 rounded-full bg-brand-solid text-white shadow-lg shadow-brand/30 hover:bg-brand-hover active:scale-95 transition-transform inline-flex items-center gap-2"
+            >
+              <ShoppingBag className="w-4 h-4 shrink-0" />
+              <span className="text-xs font-semibold font-mono-tabular">
+                {cartSummary.count} · RM {cartSummary.subtotal.toFixed(2)}
+              </span>
+            </button>
+          )}
+
+          {/* Slide-Out Left Icon Sidebar Backdrop */}
+          {sidebarOpen && (
+            <div
+              className="fixed inset-0 z-40 bg-black/45 backdrop-blur-xs transition-opacity"
+              onClick={() => setSidebarOpen(false)}
+              aria-hidden="true"
+            />
+          )}
+
+          {/* Slide-Out Left Sidebar Drawer (Hidden by default off-canvas) */}
+          <aside
+            aria-hidden={!sidebarOpen}
+            className={`fixed inset-y-0 left-0 z-50 w-[252px] max-w-[82vw] flex flex-col bg-white/95 dark:bg-[#12171B]/95 backdrop-blur-xl border-r border-black/10 dark:border-white/10 shadow-2xl pl-[env(safe-area-inset-left)] transition-transform duration-200 ease-out ${
+              sidebarOpen ? 'translate-x-0' : '-translate-x-full pointer-events-none'
+            }`}
+          >
+            {renderSidebarNavContent()}
+          </aside>
+
+          {/* Full-Screen Scrollable Content Pane */}
+          <main className="flex-1 min-w-0 min-h-0 overflow-y-auto overscroll-y-contain px-4 sm:px-6 lg:px-8 pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] pt-[max(4.5rem,calc(env(safe-area-inset-top)+3.75rem))] sm:pt-[4.75rem] pb-10">
+            {mode === 'user' ? (
+              <>
+                {userTab === 'eat' && (
+                  <UserEatView
+                    lang={lang}
+                    cafes={store.cafes}
+                    menuItems={store.menuItems}
+                    vouchers={store.vouchers || []}
+                    studentWalletBalance={store.studentWalletBalance}
+                    selectedCafeId={eatCafeFilter}
+                    onSelectCafeId={setEatCafeFilter}
+                    selectedVoucherCode={selectedVoucherCode}
+                    onSelectVoucherCode={setSelectedVoucherCode}
+                    onOpenVouchersPage={() => setUserTab('vouchers')}
+                    cartOpen={cartOpen}
+                    onSetCartOpen={setCartOpen}
+                    cart={cart}
+                    onUpdateCart={handleUpdateCart}
+                    onClearCart={() => setCart({})}
+                    onSubmitOrder={handleSubmitOrder}
+                    onOrderPlaced={() => setUserTab('track')}
+                    onTopUpWallet={handleTopUpWallet}
+                    onClaimVoucher={handleClaimVoucher}
+                    deviceAuth={deviceAuth}
+                    onOpenDeviceAuth={() => setAuthSettingsOpen(true)}
+                    onVerifyDeviceAuth={requestDeviceAuth}
+                  />
+                )}
+
+                {userTab === 'deliver' && (
+                  <Suspense fallback={<TabFallback />}>
+                    <UserCourierView
+                      lang={lang}
+                      orders={store.orders}
+                      courierProfile={store.courierProfile}
+                      onClaimOrder={handleClaimOrder}
+                      onAdvanceOrder={handleAdvanceOrder}
+                    />
+                  </Suspense>
+                )}
+
+                {userTab === 'vouchers' && (
+                  <Suspense fallback={<TabFallback />}>
+                    <UserVouchersView
+                      lang={lang}
+                      vouchers={store.vouchers || []}
+                      cafes={store.cafes}
+                      selectedVoucherCode={selectedVoucherCode}
+                      onSelectVoucherCode={setSelectedVoucherCode}
+                      onClaimVoucher={handleClaimVoucher}
+                      onUseVoucherInOrder={(voucher) => {
+                        setSelectedVoucherCode(voucher.code);
+                        if (voucher.cafeId) {
+                          setEatCafeFilter(voucher.cafeId);
+                        }
+                        setUserTab('eat');
+                      }}
+                    />
+                  </Suspense>
+                )}
+
+                {userTab === 'parcels' && (
+                  <Suspense fallback={<TabFallback />}>
+                    <UserParcelView
+                      lang={lang}
+                      parcels={store.parcels}
+                      courierId={store.courierProfile.id}
+                      onRequestParcel={handleRequestParcel}
+                      onClaimParcel={handleClaimParcel}
+                      onUpdateParcelStatus={handleUpdateParcelStatus}
+                    />
+                  </Suspense>
+                )}
+
+                {userTab === 'track' && (
+                  <Suspense fallback={<TabFallback />}>
+                    <UserTrackView
+                      lang={lang}
+                      orders={store.orders}
+                      parcels={store.parcels}
+                      onRateOrder={handleRateOrder}
+                      onRateParcel={handleRateParcel}
+                    />
+                  </Suspense>
+                )}
+
+                {userTab === 'profile' && (
+                  <Suspense fallback={<TabFallback />}>
+                    <ProfilePage
+                      lang={lang}
+                      mode={mode}
+                      store={store}
+                      unreadCount={unreadCount}
+                      onTopUpWallet={handleTopUpWallet}
+                      onOpenNotifications={() => setNotifOpen(true)}
+                      onOpenSettings={() => setUserTab('settings')}
+                      onOpenVouchers={() => setUserTab('vouchers')}
+                    />
+                  </Suspense>
+                )}
+
+                {userTab === 'settings' && (
+                  <Suspense fallback={<TabFallback />}>
+                    <SettingsPage
+                      mode={mode}
+                      onChangeMode={handleChangeModeFromSettings}
+                      lang={lang}
+                      onChangeLang={setLang}
+                      darkMode={darkMode}
+                      onChangeDarkMode={setDarkMode}
+                      canFullscreen={canFullscreen}
+                      isFullscreen={isFullscreen}
+                      autoFullscreen={autoFullscreen}
+                      onChangeAutoFullscreen={(enabled) => {
+                        updateAutoFullscreen(enabled);
+                        if (enabled) {
+                          void enterFullscreenSafe();
+                        } else if (isFullscreen) {
+                          void handleToggleFullscreen();
+                        }
+                      }}
+                      onToggleFullscreen={handleToggleFullscreen}
+                      deviceAuth={deviceAuth}
+                      onOpenDeviceAuth={() => setAuthSettingsOpen(true)}
+                      onLockNow={() => setIsAppLocked(true)}
+                      unreadCount={unreadCount}
+                      onOpenNotifications={() => setNotifOpen(true)}
+                      onExportCsv={handleExportCsv}
+                      store={store}
+                    />
+                  </Suspense>
+                )}
+              </>
+            ) : cafeTab === 'profile' ? (
+              <Suspense fallback={<TabFallback />}>
+                <ProfilePage
                   lang={lang}
+                  mode={mode}
+                  store={store}
+                  unreadCount={unreadCount}
+                  onTopUpWallet={handleTopUpWallet}
+                  onOpenNotifications={() => setNotifOpen(true)}
+                  onOpenSettings={() => setCafeTab('settings')}
+                />
+              </Suspense>
+            ) : cafeTab === 'settings' ? (
+              <Suspense fallback={<TabFallback />}>
+                <SettingsPage
+                  mode={mode}
+                  onChangeMode={handleChangeModeFromSettings}
+                  lang={lang}
+                  onChangeLang={setLang}
+                  darkMode={darkMode}
+                  onChangeDarkMode={setDarkMode}
+                  canFullscreen={canFullscreen}
+                  isFullscreen={isFullscreen}
+                  autoFullscreen={autoFullscreen}
+                  onChangeAutoFullscreen={(enabled) => {
+                    updateAutoFullscreen(enabled);
+                    if (enabled) {
+                      void enterFullscreenSafe();
+                    } else if (isFullscreen) {
+                      void handleToggleFullscreen();
+                    }
+                  }}
+                  onToggleFullscreen={handleToggleFullscreen}
+                  deviceAuth={deviceAuth}
+                  onOpenDeviceAuth={() => setAuthSettingsOpen(true)}
+                  onLockNow={() => setIsAppLocked(true)}
+                  unreadCount={unreadCount}
+                  onOpenNotifications={() => setNotifOpen(true)}
+                  onExportCsv={handleExportCsv}
+                  store={store}
+                />
+              </Suspense>
+            ) : (
+              <Suspense fallback={<TabFallback />}>
+                <CafeConsoleView
+                  lang={lang}
+                  activeTab={cafeTab}
+                  onSetTab={setCafeTab}
                   cafes={store.cafes}
                   menuItems={store.menuItems}
-                  vouchers={store.vouchers || []}
-                  studentWalletBalance={store.studentWalletBalance}
-                  selectedCafeId={eatCafeFilter}
-                  onSelectCafeId={setEatCafeFilter}
-                  selectedVoucherCode={selectedVoucherCode}
-                  onSelectVoucherCode={setSelectedVoucherCode}
-                  onOpenVouchersPage={() => setUserTab('vouchers')}
-                  cartOpen={cartOpen}
-                  onSetCartOpen={setCartOpen}
-                  cart={cart}
-                  onUpdateCart={handleUpdateCart}
-                  onClearCart={() => setCart({})}
-                  onSubmitOrder={handleSubmitOrder}
-                  onOrderPlaced={() => setUserTab('track')}
-                  onTopUpWallet={handleTopUpWallet}
-                  onClaimVoucher={handleClaimVoucher}
+                  orders={store.orders}
+                  transactions={store.transactions}
+                  hourlyTraffic={store.hourlyTraffic}
+                  onUpdateOrderStatus={handleAdvanceOrder}
+                  onAddMenuItem={handleAddMenuItem}
+                  onPatchMenuItem={handlePatchMenuItem}
+                  onWithdrawCafeWallet={handleWithdrawCafeWallet}
+                  onExportCsv={handleExportCsv}
                   deviceAuth={deviceAuth}
                   onOpenDeviceAuth={() => setAuthSettingsOpen(true)}
                   onVerifyDeviceAuth={requestDeviceAuth}
                 />
-              )}
-
-              {userTab === 'deliver' && (
-                <Suspense fallback={<TabFallback />}>
-                  <UserCourierView
-                    lang={lang}
-                    orders={store.orders}
-                    courierProfile={store.courierProfile}
-                    onClaimOrder={handleClaimOrder}
-                    onAdvanceOrder={handleAdvanceOrder}
-                  />
-                </Suspense>
-              )}
-
-              {userTab === 'vouchers' && (
-                <Suspense fallback={<TabFallback />}>
-                  <UserVouchersView
-                    lang={lang}
-                    vouchers={store.vouchers || []}
-                    cafes={store.cafes}
-                    selectedVoucherCode={selectedVoucherCode}
-                    onSelectVoucherCode={setSelectedVoucherCode}
-                    onClaimVoucher={handleClaimVoucher}
-                    onUseVoucherInOrder={(voucher) => {
-                      setSelectedVoucherCode(voucher.code);
-                      if (voucher.cafeId) {
-                        setEatCafeFilter(voucher.cafeId);
-                      }
-                      setUserTab('eat');
-                    }}
-                  />
-                </Suspense>
-              )}
-
-              {userTab === 'parcels' && (
-                <Suspense fallback={<TabFallback />}>
-                  <UserParcelView
-                    lang={lang}
-                    parcels={store.parcels}
-                    courierId={store.courierProfile.id}
-                    onRequestParcel={handleRequestParcel}
-                    onClaimParcel={handleClaimParcel}
-                    onUpdateParcelStatus={handleUpdateParcelStatus}
-                  />
-                </Suspense>
-              )}
-
-              {userTab === 'track' && (
-                <Suspense fallback={<TabFallback />}>
-                  <UserTrackView
-                    lang={lang}
-                    orders={store.orders}
-                    parcels={store.parcels}
-                    onRateOrder={handleRateOrder}
-                    onRateParcel={handleRateParcel}
-                  />
-                </Suspense>
-              )}
-
-              {userTab === 'profile' && (
-                <Suspense fallback={<TabFallback />}>
-                  <ProfilePage
-                    lang={lang}
-                    mode={mode}
-                    store={store}
-                    unreadCount={unreadCount}
-                    onTopUpWallet={handleTopUpWallet}
-                    onOpenNotifications={() => setNotifOpen(true)}
-                    onOpenSettings={() => setUserTab('settings')}
-                    onOpenVouchers={() => setUserTab('vouchers')}
-                  />
-                </Suspense>
-              )}
-
-              {userTab === 'settings' && (
-                <Suspense fallback={<TabFallback />}>
-                  <SettingsPage
-                    mode={mode}
-                    onChangeMode={handleChangeModeFromSettings}
-                    lang={lang}
-                    onChangeLang={setLang}
-                    darkMode={darkMode}
-                    onChangeDarkMode={setDarkMode}
-                    canFullscreen={canFullscreen}
-                    isFullscreen={isFullscreen}
-                    onToggleFullscreen={handleToggleFullscreen}
-                    deviceAuth={deviceAuth}
-                    onOpenDeviceAuth={() => setAuthSettingsOpen(true)}
-                    onLockNow={() => setIsAppLocked(true)}
-                    unreadCount={unreadCount}
-                    onOpenNotifications={() => setNotifOpen(true)}
-                    onExportCsv={handleExportCsv}
-                    store={store}
-                  />
-                </Suspense>
-              )}
-            </>
-          ) : cafeTab === 'profile' ? (
-            <Suspense fallback={<TabFallback />}>
-              <ProfilePage
-                lang={lang}
-                mode={mode}
-                store={store}
-                unreadCount={unreadCount}
-                onTopUpWallet={handleTopUpWallet}
-                onOpenNotifications={() => setNotifOpen(true)}
-                onOpenSettings={() => setCafeTab('settings')}
-              />
-            </Suspense>
-          ) : cafeTab === 'settings' ? (
-            <Suspense fallback={<TabFallback />}>
-              <SettingsPage
-                mode={mode}
-                onChangeMode={handleChangeModeFromSettings}
-                lang={lang}
-                onChangeLang={setLang}
-                darkMode={darkMode}
-                onChangeDarkMode={setDarkMode}
-                canFullscreen={canFullscreen}
-                isFullscreen={isFullscreen}
-                onToggleFullscreen={handleToggleFullscreen}
-                deviceAuth={deviceAuth}
-                onOpenDeviceAuth={() => setAuthSettingsOpen(true)}
-                onLockNow={() => setIsAppLocked(true)}
-                unreadCount={unreadCount}
-                onOpenNotifications={() => setNotifOpen(true)}
-                onExportCsv={handleExportCsv}
-                store={store}
-              />
-            </Suspense>
-          ) : (
-            <Suspense fallback={<TabFallback />}>
-              <CafeConsoleView
-                lang={lang}
-                activeTab={cafeTab}
-                onSetTab={setCafeTab}
-                cafes={store.cafes}
-                menuItems={store.menuItems}
-                orders={store.orders}
-                transactions={store.transactions}
-                hourlyTraffic={store.hourlyTraffic}
-                onUpdateOrderStatus={handleAdvanceOrder}
-                onAddMenuItem={handleAddMenuItem}
-                onPatchMenuItem={handlePatchMenuItem}
-                onWithdrawCafeWallet={handleWithdrawCafeWallet}
-                onExportCsv={handleExportCsv}
-                deviceAuth={deviceAuth}
-                onOpenDeviceAuth={() => setAuthSettingsOpen(true)}
-                onVerifyDeviceAuth={requestDeviceAuth}
-              />
-            </Suspense>
-          )}
-        </main>
-
-        {/* Bottom-Screen Floating Liquid Glass Pill Dock */}
-        <nav
-          aria-label="Primary Pill Navigation"
-          className="fixed bottom-[max(0.65rem,env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 z-40 w-[calc(100%-0.75rem)] sm:w-[calc(100%-1.5rem)] max-w-[780px]"
-        >
-          {mode === 'user' ? (
-            <div className="rounded-full liquid-glass-dock px-1.5 sm:px-2 py-1.5 flex items-center gap-0.5 sm:gap-1">
-              <div className="flex-1 min-w-0 flex items-center justify-between gap-0.5 sm:gap-1 overflow-x-auto no-scrollbar">
-                {userNavItems.map((item) => {
-                  const active = userTab === item.id;
-                  return (
-                    <button
-                      key={item.id}
-                      type="button"
-                      onClick={() => setUserTab(item.id)}
-                      className={`relative flex-1 min-w-[44px] sm:min-w-0 min-h-[44px] sm:min-h-[46px] px-1 sm:px-2 py-1.5 rounded-full flex flex-col items-center justify-center gap-0.5 transition-colors duration-150 active:scale-95 ${
-                        active
-                          ? 'bg-zinc-900 text-white dark:bg-white dark:text-zinc-900 shadow-xs'
-                          : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white'
-                      }`}
-                    >
-                      <span className="relative">
-                        {item.icon}
-                        {item.badge && item.badge > 0 ? (
-                          <span className="absolute -top-1 -right-1.5 min-w-[14px] h-[14px] px-0.5 rounded-full bg-brand-solid text-white text-[9px] font-semibold font-mono-tabular flex items-center justify-center">
-                            {item.badge}
-                          </span>
-                        ) : null}
-                      </span>
-                      <span className="text-[9.5px] sm:text-[10px] font-semibold tracking-tight whitespace-nowrap truncate max-w-full">
-                        <span className="sm:hidden">{item.mobileLabel}</span>
-                        <span className="hidden sm:inline">{item.label}</span>
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-
-              <button
-                type="button"
-                onClick={() => {
-                  setUserTab('eat');
-                  setCartOpen(true);
-                }}
-                aria-label="Open Order Bag"
-                className="relative ml-0.5 sm:ml-1 w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-brand-solid text-white flex items-center justify-center shadow-md shadow-brand/30 hover:bg-brand-hover active:scale-95 transition-transform shrink-0"
-              >
-                <ShoppingBag className="w-5 h-5" />
-                {cartSummary.count > 0 && (
-                  <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-slate-900 dark:bg-white text-white dark:text-brand-ink text-[10px] font-semibold font-mono-tabular flex items-center justify-center shadow">
-                    {cartSummary.count}
-                  </span>
-                )}
-              </button>
-            </div>
-          ) : (
-            <div className="rounded-full liquid-glass-dock px-1.5 sm:px-2 py-1.5 flex items-center justify-between gap-0.5 sm:gap-1 overflow-x-auto no-scrollbar">
-              {cafeNavItems.map((item) => {
-                const active = cafeTab === item.id;
-                return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={() => setCafeTab(item.id)}
-                    className={`relative flex-1 min-w-[48px] sm:min-w-0 min-h-[44px] sm:min-h-[46px] px-1 sm:px-2 py-1.5 rounded-full flex flex-col items-center justify-center gap-0.5 transition-colors duration-150 active:scale-95 ${
-                      active
-                        ? 'bg-zinc-900 text-white dark:bg-white dark:text-zinc-900 shadow-xs'
-                        : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white'
-                    }`}
-                  >
-                    <span className="relative">
-                      {item.icon}
-                      {item.badge && item.badge > 0 ? (
-                        <span className="absolute -top-1 -right-1.5 min-w-[14px] h-[14px] px-0.5 rounded-full bg-brand-solid text-white text-[9px] font-semibold font-mono-tabular flex items-center justify-center">
-                          {item.badge}
-                        </span>
-                      ) : null}
-                    </span>
-                    <span className="text-[9.5px] sm:text-[10px] font-semibold tracking-tight whitespace-nowrap truncate max-w-full">
-                      <span className="sm:hidden">{item.mobileLabel}</span>
-                      <span className="hidden sm:inline">{item.label}</span>
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-          )}
-        </nav>
+              </Suspense>
+            )}
+          </main>
+        </div>
 
         {/* Push Notifications Overlay + Drawer (only loaded when toasts exist or drawer opens) */}
         {(notifOpen || activeToasts.length > 0) && (

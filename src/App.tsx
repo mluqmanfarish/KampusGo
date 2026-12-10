@@ -964,7 +964,7 @@ export default function App() {
               onClick={() => setSidebarOpen(true)}
               aria-label="Open navigation sidebar"
               title="Open menu"
-              className="fixed top-[max(0.85rem,env(safe-area-inset-top))] left-[max(0.85rem,env(safe-area-inset-left))] z-40 min-h-[44px] px-2.5 rounded-2xl liquid-glass-dock flex items-center gap-2 text-zinc-800 dark:text-zinc-100 hover:scale-[1.02] active:scale-95 transition-transform"
+              className="fixed top-[max(0.85rem,env(safe-area-inset-top))] left-[max(0.85rem,env(safe-area-inset-left))] z-30 min-h-[44px] px-2.5 rounded-2xl liquid-glass-dock flex items-center gap-2 text-zinc-800 dark:text-zinc-100 hover:scale-[1.02] active:scale-95 transition-transform"
             >
               <KampusGoAppIcon className="w-6 h-6 rounded-[7px] shrink-0" />
               <PanelLeftOpen className="w-4 h-4 text-zinc-600 dark:text-zinc-300 shrink-0" />
@@ -973,24 +973,6 @@ export default function App() {
                   {unreadCount}
                 </span>
               )}
-            </button>
-          )}
-
-          {/* Quick Bag FAB (Appears only when items are in bag while sidebar is hidden) */}
-          {!sidebarOpen && mode === 'user' && cartSummary.count > 0 && (
-            <button
-              type="button"
-              onClick={() => {
-                setUserTab('eat');
-                setCartOpen(true);
-              }}
-              aria-label="Open Order Bag"
-              className="fixed bottom-[max(1rem,env(safe-area-inset-bottom))] right-[max(1rem,env(safe-area-inset-right))] z-40 min-h-[46px] px-4 rounded-full bg-brand-solid text-white shadow-lg shadow-brand/30 hover:bg-brand-hover active:scale-95 transition-transform inline-flex items-center gap-2"
-            >
-              <ShoppingBag className="w-4 h-4 shrink-0" />
-              <span className="text-xs font-semibold font-mono-tabular">
-                {cartSummary.count} · RM {cartSummary.subtotal.toFixed(2)}
-              </span>
             </button>
           )}
 
@@ -1014,7 +996,7 @@ export default function App() {
           </aside>
 
           {/* Full-Screen Scrollable Content Pane */}
-          <main className="flex-1 min-w-0 min-h-0 overflow-y-auto overscroll-y-contain px-4 sm:px-6 lg:px-8 pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] pt-[max(4.5rem,calc(env(safe-area-inset-top)+3.75rem))] sm:pt-[4.75rem] pb-10">
+          <main className="flex-1 min-w-0 min-h-0 overflow-y-auto overscroll-y-contain px-4 sm:px-6 lg:px-8 pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] pt-[max(4.5rem,calc(env(safe-area-inset-top)+3.75rem))] sm:pt-[4.75rem] pb-28 sm:pb-32">
             {mode === 'user' ? (
               <>
                 {userTab === 'eat' && (
@@ -1213,6 +1195,74 @@ export default function App() {
               </Suspense>
             )}
           </main>
+
+          {/* Bottom Floating Liquid Glass Pill Navigation Dock */}
+          <nav
+            aria-label="Primary Pill Navigation"
+            className="fixed bottom-[max(0.65rem,env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 z-30 w-[calc(100%-0.75rem)] sm:w-[calc(100%-1.5rem)] max-w-[780px]"
+          >
+            <div className="liquid-glass-dock rounded-full p-1.5 flex items-center gap-1">
+              <div className="flex-1 min-w-0 flex items-center justify-between gap-1 overflow-x-auto no-scrollbar">
+                {(mode === 'user' ? userNavItems : cafeNavItems).map((item) => {
+                  const active = mode === 'user' ? userTab === item.id : cafeTab === item.id;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => {
+                        if (mode === 'user') setUserTab(item.id as UserTab);
+                        else setCafeTab(item.id as CafeTab);
+                      }}
+                      aria-current={active ? 'page' : undefined}
+                      className={`min-h-[44px] flex-1 shrink-0 rounded-full px-2.5 sm:px-3 py-1.5 flex items-center justify-center gap-1.5 transition-colors duration-150 active:scale-[0.97] ${
+                        active
+                          ? 'bg-zinc-900 text-white dark:bg-white dark:text-zinc-900 shadow-xs'
+                          : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white hover:bg-black/[0.04] dark:hover:bg-white/[0.06]'
+                      }`}
+                    >
+                      <span className="relative shrink-0 flex items-center justify-center">
+                        {item.icon}
+                        {item.badge && item.badge > 0 ? (
+                          <span
+                            className={`absolute -top-1.5 -right-2 min-w-[14px] h-[14px] px-0.5 rounded-full text-[9px] font-semibold font-mono-tabular flex items-center justify-center ${
+                              active
+                                ? 'bg-brand-solid text-white'
+                                : 'bg-brand-solid text-white'
+                            }`}
+                          >
+                            {item.badge}
+                          </span>
+                        ) : null}
+                      </span>
+                      <span className="text-[11px] sm:text-xs font-medium whitespace-nowrap">
+                        {item.mobileLabel}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              {mode === 'user' && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setUserTab('eat');
+                    setCartOpen(true);
+                  }}
+                  aria-label="Open Order Bag"
+                  title="Order Bag"
+                  className="relative w-11 h-11 rounded-full bg-brand-solid text-white hover:bg-brand-hover active:scale-95 transition-colors flex items-center justify-center shrink-0 shadow-sm"
+                >
+                  <ShoppingBag className="w-[18px] h-[18px]" />
+                  {cartSummary.count > 0 && (
+                    <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 text-[10px] font-semibold font-mono-tabular flex items-center justify-center shadow-xs">
+                      {cartSummary.count}
+                    </span>
+                  )}
+                </button>
+              )}
+            </div>
+          </nav>
         </div>
 
         {/* Push Notifications Overlay + Drawer (only loaded when toasts exist or drawer opens) */}
